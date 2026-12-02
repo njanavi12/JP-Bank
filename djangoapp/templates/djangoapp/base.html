@@ -1,0 +1,102 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="{{ theme }}" class="js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}JP Bank{% endblock %} | JP Bank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'djangoapp/style.css' %}?v=2">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% with url=request.resolver_match.url_name %}
+<div class="util-bar">
+  <div class="container">
+    <span>Helpline 1800-123-4567 · Mon–Sat, 9:30 am to 5 pm</span>
+    <div class="util-links">
+      <a href="{% url 'offers' %}">Offers</a>
+      <a href="{% url 'rates' %}">Exchange rates</a>
+      <a href="{% url 'blog' %}">Blog</a>
+      <a href="{% url 'contacts' %}">Contact</a>
+      <button class="util-theme" id="theme-toggle" type="button" aria-label="Toggle dark mode">{% if theme == 'dark' %}Light mode{% else %}Dark mode{% endif %}</button>
+    </div>
+  </div>
+</div>
+<header class="site-nav">
+  <div class="container">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark">JP</span> JP Bank</a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+    <nav class="nav-links" id="main-nav" aria-label="Main">
+      {% if user.is_authenticated and is_admin_user %}
+        <a href="{% url 'admin_dashboard' %}" class="{% if url == 'admin_dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{% url 'manage_accounts' %}" class="{% if url == 'manage_accounts' %}active{% endif %}">Accounts</a>
+        <a href="{% url 'admin_loans' %}" class="{% if url == 'admin_loans' %}active{% endif %}">Loans{% if pending_loans %}<span class="nav-count">{{ pending_loans }}</span>{% endif %}</a>
+        <a href="{% url 'manage_card_applications' %}" class="{% if url == 'manage_card_applications' %}active{% endif %}">Cards{% if pending_cards %}<span class="nav-count">{{ pending_cards }}</span>{% endif %}</a>
+        <a href="{% url 'manage_deposits' %}" class="{% if url == 'manage_deposits' %}active{% endif %}">Deposits</a>
+        <a href="{% url 'manage_rewards' %}" class="{% if url == 'manage_rewards' %}active{% endif %}">Rewards</a>
+        <a href="{% url 'manage_offers' %}" class="{% if url == 'manage_offers' %}active{% endif %}">Offers</a>
+        <a href="{% url 'admin_messages' %}" class="{% if url == 'admin_messages' %}active{% endif %}">Inbox{% if open_messages %}<span class="nav-count">{{ open_messages }}</span>{% endif %}</a>
+        <details class="more"><summary>More</summary><div class="more-panel">
+          <a href="{% url 'admin_customers' %}">Customers</a><a href="{% url 'manage_staff' %}">Staff and roles</a>
+          <a href="{% url 'admin_transactions' %}">All transactions</a><a href="{% url 'manage_card_products' %}">Card catalogue</a>
+          <a href="{% url 'reports' %}">Reports</a>
+        </div></details>
+      {% elif user.is_authenticated and is_loan_officer %}
+        <a href="{% url 'staff_dashboard' %}" class="{% if url == 'staff_dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{% url 'admin_loans' %}" class="{% if url == 'admin_loans' %}active{% endif %}">Loan applications{% if pending_loans %}<span class="nav-count">{{ pending_loans }}</span>{% endif %}</a>
+      {% elif user.is_authenticated and is_card_manager %}
+        <a href="{% url 'staff_dashboard' %}" class="{% if url == 'staff_dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{% url 'manage_card_applications' %}" class="{% if url == 'manage_card_applications' %}active{% endif %}">Card applications{% if pending_cards %}<span class="nav-count">{{ pending_cards }}</span>{% endif %}</a>
+      {% elif user.is_authenticated and is_support_user %}
+        <a href="{% url 'staff_dashboard' %}" class="{% if url == 'staff_dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{% url 'admin_messages' %}" class="{% if url == 'admin_messages' %}active{% endif %}">Support inbox{% if open_messages %}<span class="nav-count">{{ open_messages }}</span>{% endif %}</a>
+      {% else %}
+        {% if user.is_authenticated %}<a href="{% url 'user_dashboard' %}" class="{% if url == 'user_dashboard' %}active{% endif %}">Dashboard</a>{% endif %}
+        <a href="{% if user.is_authenticated %}{% url 'manage_accounts' %}{% else %}{% url 'accounts' %}{% endif %}" class="{% if url == 'accounts' or url == 'manage_accounts' %}active{% endif %}">Accounts</a>
+        <a href="{% url 'cards' %}" class="{% if url == 'cards' or url == 'card_detail' %}active{% endif %}">Cards</a>
+        <a href="{% url 'loan_products' %}" class="{% if url == 'loan_products' %}active{% endif %}">Loans</a>
+        <a href="{% url 'deposits' %}" class="{% if url == 'deposits' %}active{% endif %}">Deposits</a>
+        <a href="{% url 'rewards' %}" class="{% if url == 'rewards' %}active{% endif %}">Rewards</a>
+        {% if user.is_authenticated %}<a href="{% url 'my_applications' %}" class="{% if url == 'my_applications' %}active{% endif %}">My applications</a>{% endif %}
+      {% endif %}
+    </nav>
+    <div class="nav-right">
+      {% if user.is_authenticated %}
+        <a class="nav-user" href="{% url 'profile' %}">{{ user.username }}{% if role_label %}<small>{{ role_label }}</small>{% endif %}</a>
+        <form class="inline" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-sm" type="submit">Log out</button></form>
+      {% else %}
+        <a class="btn btn-sm btn-ghost" href="{% url 'login' %}">Log in</a>
+        <a class="btn btn-sm btn-accent" href="{% url 'signup' %}">Open an account</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+{% endwith %}
+
+{% if messages %}<div class="container"><div class="messages" role="status">{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div></div>{% endif %}
+{% block wide %}{% endblock %}
+<div class="container main-wrap">
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<footer class="site-footer">
+  <div class="container foot-grid">
+    <div>
+      <a class="brand" href="{% url 'home' %}"><span class="brand-mark">JP</span> JP Bank</a>
+      <p>Simple, transparent banking. See your numbers before you commit.</p>
+      <p class="foot-small">Head office: MG Road, Bengaluru 560001<br>Toll free 1800-123-4567</p>
+    </div>
+    <div><h4>Banking</h4><a href="{% url 'accounts' %}">Accounts</a><a href="{% url 'cards' %}">Cards</a><a href="{% url 'loan_products' %}">Loans</a><a href="{% url 'deposits' %}">Fixed and recurring deposits</a></div>
+    <div><h4>Benefits</h4><a href="{% url 'rewards' %}">Rewards and loyalty</a><a href="{% url 'offers' %}">Current offers</a><a href="{% url 'rates' %}">Exchange rates</a></div>
+    <div><h4>Help</h4><a href="{% url 'contacts' %}">Contact us</a><a href="{% url 'blog' %}">Blog</a><a href="{% url 'password_reset' %}">Reset password</a></div>
+  </div>
+  <div class="container foot-bottom"><span>© {% now 'Y' %} JP Bank. A demonstration banking project: rates and offers are illustrative.</span><span>Never share your OTP, PIN or password with anyone.</span></div>
+</footer>
+<script src="{% static 'djangoapp/app.js' %}?v=2"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

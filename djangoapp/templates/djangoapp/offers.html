@@ -1,0 +1,21 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Offers{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block wide %}
+<section class="page-hero"><div class="container"><h1>Offers from JP Bank</h1><p class="lead">Current benefits on accounts, loans, cards, deposits and rewards. Each offer disappears automatically on its expiry date.</p></div></section>
+<section class="band"><div class="container">
+  <div class="chips" role="group" aria-label="Filter offers">
+    <a class="chip {% if not category %}on{% endif %}" href="{% url 'offers' %}">All</a>
+    {% for key, label in categories %}<a class="chip {% if category == key %}on{% endif %}" href="?category={{ key }}">{{ label }}</a>{% endfor %}
+  </div>
+  <div class="offer-grid">
+    {% for offer in offers %}
+    <div class="offer-full">
+      {% include 'djangoapp/_offer_card.html' %}
+      {% if offer.description %}<p class="offer-desc">{{ offer.description }}</p>{% endif %}
+      <small class="muted">Valid until {{ offer.expiry_date|date:"d M Y" }}</small>
+    </div>
+    {% empty %}<div class="card empty">No live offers in this category right now. Please check back soon.</div>{% endfor %}
+  </div>
+</div></section>
+{% endblock %}

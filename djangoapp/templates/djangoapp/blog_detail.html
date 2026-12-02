@@ -1,0 +1,7 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}{{ object.title }}{% endblock %}
+{% block content %}
+<article class="card post"><h1 style="font-size:1.9rem">{{ object.title }}</h1><p class="muted">By {{ object.author.username }} · {{ object.created_at|date:"d M Y" }}{% if object.updated_at|date:"U" != object.created_at|date:"U" %} · edited{% endif %}</p>
+<div class="post-body">{{ object.content }}</div>
+<div class="btn-row" style="margin-top:1.4rem"><a class="btn" href="{% url 'blog' %}">All posts</a>{% if user == object.author or is_admin_user %}<a class="btn" href="{% url 'blog_edit' object.pk %}">Edit</a><a class="btn btn-danger" href="{% url 'blog_delete' object.pk %}">Delete</a>{% endif %}</div></article>
+{% endblock %}

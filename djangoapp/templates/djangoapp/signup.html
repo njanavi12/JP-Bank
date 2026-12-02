@@ -1,0 +1,14 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="card form-narrow">
+  <h1 style="font-size:1.7rem">Create your login</h1>
+  <p class="muted">You can open a bank account after signing in.</p>
+  <form method="post" enctype="multipart/form-data" class="form">{% csrf_token %}
+    {% include 'djangoapp/_form.html' %}
+    <div id="username-hint" class="hint" aria-live="polite"></div>
+    <button class="btn btn-primary" type="submit">Create login</button>
+  </form>
+  <p style="margin-top:1rem">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+</div>
+{% endblock %}

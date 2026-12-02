@@ -1,0 +1,85 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Accounts{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block wide %}
+<section class="page-hero">
+  <div class="container">
+    <h1>An account for every stage of life</h1>
+    <p class="lead">Savings for individuals, Salary for professionals and Current for businesses. Open online with your Aadhaar document and start banking the same day.</p>
+    <div class="btn-row">
+      <a class="btn btn-accent btn-lg" href="{% if user.is_authenticated %}{% url 'create_account' %}{% else %}{% url 'signup' %}{% endif %}">Open an account</a>
+      <a class="btn btn-ghost btn-lg" href="#compare">Compare accounts</a>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="container">
+    <div class="acct-types">
+      <article class="acct-type">
+        <div class="acct-ic">S</div><h2>Savings account</h2><p>Best for individuals and students.</p>
+        <div class="acct-min"><b>₹500</b><span>minimum balance</span></div>
+        <ul class="ticklist"><li>Instant transfers to any bank</li><li>Downloadable statements</li><li>Save beneficiaries for one-tap payments</li><li>Eligible for debit cards and deposits</li></ul>
+      </article>
+      <article class="acct-type feature">
+        <div class="acct-ic">P</div><h2>Salary account</h2><p>Best for salaried employees.</p>
+        <div class="acct-min"><b>₹0</b><span>minimum balance</span></div>
+        <ul class="ticklist"><li>Zero balance, always</li><li>Easy access to personal loans</li><li>Priority for credit card approvals</li><li>Earn reward points on transfers</li></ul>
+      </article>
+      <article class="acct-type">
+        <div class="acct-ic">C</div><h2>Current account</h2><p>Best for shops and small businesses.</p>
+        <div class="acct-min"><b>₹0</b><span>minimum balance</span></div>
+        <ul class="ticklist"><li>Built for many daily transactions</li><li>Vehicle and business-use loans</li><li>Clear statement filters and CSV export</li><li>Fixed deposits for surplus cash</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+{% if offers %}
+<section class="band band-alt"><div class="container">
+  <div class="section-head"><h2>Account offers</h2></div>
+  <div class="offer-rail">{% for offer in offers %}{% include 'djangoapp/_offer_card.html' %}{% endfor %}</div>
+</div></section>
+{% endif %}
+
+<section class="band" id="compare">
+  <div class="container">
+    <div class="section-head"><h2>Compare at a glance</h2></div>
+    <div class="table-wrap"><table class="compare">
+      <thead><tr><th></th><th>Savings</th><th>Salary</th><th>Current</th></tr></thead>
+      <tbody>
+        <tr><th>Best for</th><td>Individuals and students</td><td>Salaried employees</td><td>Shops and small businesses</td></tr>
+        <tr><th>Minimum balance</th><td><strong>₹500</strong></td><td><strong>Zero</strong></td><td><strong>Zero</strong></td></tr>
+        <tr><th>Daily debit limit</th><td>₹50,000</td><td>₹50,000</td><td>₹50,000</td></tr>
+        <tr><th>Debit card</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><th>Fixed and recurring deposits</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><th>Loans</th><td>Personal, Education</td><td>All loan types</td><td>Vehicle, Personal</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band band-alt">
+  <div class="container two-col">
+    <div>
+      <div class="section-head"><h2>Open in four steps</h2></div>
+      <div class="steps steps-v">
+        <div class="step"><h3>Sign up</h3><p>Create a login with your email and a profile photo.</p></div>
+        <div class="step"><h3>Fill in your details</h3><p>Name, date of birth, address and account type.</p></div>
+        <div class="step"><h3>Upload your Aadhaar</h3><p>PDF, JPG or PNG up to 5 MB.</p></div>
+        <div class="step"><h3>Make the opening deposit</h3><p>Minimum ₹500. Your account number is created immediately.</p></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-head"><h2>Common questions</h2></div>
+      <div class="faq">
+        <details><summary>Who can open an account?</summary><p>Anyone aged 18 or above with a valid Aadhaar document. Your age is checked from the date of birth you enter.</p></details>
+        <details><summary>How do I add or withdraw cash?</summary><p>Cash is deposited or withdrawn at a JP Bank branch or ATM. Online, you move money by transferring to any account, and you can also receive transfers from others.</p></details>
+        <details><summary>Is there a daily limit?</summary><p>Transfers and other debits together are limited to ₹50,000 per account per day for your safety.</p></details>
+        <details><summary>What happens if an account is frozen?</summary><p>No money can move in or out until the bank unfreezes it. Contact support if you think this was a mistake.</p></details>
+        <details><summary>Can I have more than one account?</summary><p>Yes. You can hold Savings, Salary and Current accounts under the same login.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

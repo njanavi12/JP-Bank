@@ -1,0 +1,31 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Cards{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block wide %}
+<section class="page-hero"><div class="container"><h1>Debit and credit cards</h1><p class="lead">Compare fees, limits and benefits. Apply online and track the decision from your dashboard.</p></div></section>
+<section class="band"><div class="container">
+  <div class="chips" role="group" aria-label="Card type">
+    <a class="chip {% if not kind %}on{% endif %}" href="{% url 'cards' %}">All cards</a>
+    <a class="chip {% if kind == 'DEBIT' %}on{% endif %}" href="?type=DEBIT">Debit</a>
+    <a class="chip {% if kind == 'CREDIT' %}on{% endif %}" href="?type=CREDIT">Credit</a>
+  </div>
+  <div class="card-list">
+    {% for c in cards %}
+    <article class="card-row">
+      {% include 'djangoapp/_card_visual.html' with card=c %}
+      <div class="card-row-body">
+        <h2>{{ c.name }}</h2><p class="muted">{{ c.tagline }}</p>
+        <ul class="ticklist">{% for b in c.benefit_list|slice:":3" %}<li>{{ b }}</li>{% endfor %}</ul>
+      </div>
+      <div class="card-row-side">
+        <dl class="kv kv-tight"><dt>Annual fee</dt><dd>{% if c.annual_fee %}₹{{ c.annual_fee|floatformat:"0g" }}{% else %}Free{% endif %}</dd>
+          {% if c.is_credit %}<dt>Credit limit</dt><dd>up to ₹{{ c.credit_limit|floatformat:"0g" }}</dd>{% endif %}
+          <dt>Reward rate</dt><dd>{% if c.reward_rate %}{{ c.reward_rate }} pts per ₹100{% else %}None{% endif %}</dd></dl>
+        <div class="btn-row"><a class="btn btn-primary" href="{% url 'card_apply' c.pk %}">Apply</a><a class="btn" href="{% url 'card_detail' c.pk %}">Details</a></div>
+      </div>
+    </article>
+    {% empty %}<div class="card empty">No cards in this category yet.</div>{% endfor %}
+  </div>
+  {% if offers %}<div class="section-head" style="margin-top:3rem"><h2>Card offers</h2></div><div class="offer-rail">{% for offer in offers %}{% include 'djangoapp/_offer_card.html' %}{% endfor %}</div>{% endif %}
+</div></section>
+{% endblock %}

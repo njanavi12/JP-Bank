@@ -1,0 +1,7 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}{{ label }}{% endblock %}
+{% block content %}
+<div class="card form-narrow"><h1 style="font-size:1.7rem">{{ label }}</h1>
+<p class="muted">{{ account.account_number }} · {{ account.customer_name }} · Balance <strong class="num">₹{{ account.balance|floatformat:"2g" }}</strong></p>
+<form method="post" class="form">{% csrf_token %}{% include 'djangoapp/_form.html' %}<div class="btn-row"><button class="btn btn-primary" type="submit">Confirm {{ label|lower }}</button><a class="btn" href="{% url 'account_detail' account.pk %}">Cancel</a></div></form></div>
+{% endblock %}

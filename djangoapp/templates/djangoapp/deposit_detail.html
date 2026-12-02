@@ -1,0 +1,29 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}{{ dep.scheme.name }} #{{ dep.pk }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ dep.scheme.name }} #{{ dep.pk }}</h1><span class="badge {% if dep.status == 'ACTIVE' or dep.status == 'MATURED' %}b-ok{% elif dep.status == 'REJECTED' %}b-bad{% else %}b-warn{% endif %}">{{ dep.get_status_display }}</span> <span class="muted">· {{ dep.account.account_number }}</span></div>
+  <a class="btn" href="{% if is_owner %}{% url 'my_applications' %}{% else %}{% url 'manage_deposits' %}{% endif %}">Back</a></div>
+<div class="grid g4">
+  <div class="card stat"><div class="v">₹{{ dep.amount|floatformat:"2g" }}</div><div class="l">{% if dep.kind == 'RD' %}Monthly instalment{% else %}Deposit amount{% endif %}</div></div>
+  <div class="card stat s2"><div class="v">{{ dep.interest_rate }}%</div><div class="l">Interest rate p.a. (locked)</div></div>
+  <div class="card stat s3"><div class="v">₹{{ dep.maturity_amount|floatformat:"2g" }}</div><div class="l">Maturity amount</div></div>
+  <div class="card stat s4"><div class="v">{{ dep.tenure_months }} months</div><div class="l">Tenure</div></div>
+</div>
+<div class="grid g2" style="margin-top:1.1rem">
+  <div class="card"><h3>Details</h3><dl class="kv"><dt>Type</dt><dd>{{ dep.scheme.get_kind_display }}</dd><dt>Total you invest</dt><dd>₹{{ dep.total_invested|floatformat:"2g" }}</dd><dt>Interest earned at maturity</dt><dd>₹{{ dep.interest_earned|floatformat:"2g" }}</dd><dt>Nominee</dt><dd>{{ dep.nominee|default:"Not added" }}</dd><dt>Applied</dt><dd>{{ dep.applied_at|date:"d M Y" }}</dd>{% if dep.start_date %}<dt>Started</dt><dd>{{ dep.start_date|date:"d M Y" }}</dd><dt>Matures on</dt><dd>{{ dep.maturity_date|date:"d M Y" }}</dd>{% endif %}{% if dep.remarks %}<dt>Bank remarks</dt><dd>{{ dep.remarks }}</dd>{% endif %}{% if dep.payout %}<dt>Paid out</dt><dd>₹{{ dep.payout|floatformat:"2g" }}</dd>{% endif %}</dl></div>
+  <div class="card"><h3>Progress</h3>
+    {% if dep.status == 'ACTIVE' %}
+      <div class="progress"><i style="width:{{ dep.progress }}%"></i></div>
+      <p class="muted" style="margin-top:.5rem">{% if dep.kind == 'RD' %}{{ dep.installments_paid }} of {{ dep.tenure_months }} instalments paid{% if dep.next_due_date %}. Next due {{ dep.next_due_date|date:"d M Y" }}{% endif %}{% else %}{{ dep.progress }}% of the term completed{% endif %}</p>
+      {% if is_owner %}
+      <div class="btn-row">
+        {% if dep.kind == 'RD' and dep.installments_paid < dep.tenure_months %}<form method="post" action="{% url 'deposit_pay' dep.pk %}" class="inline" data-confirm="Pay instalment of ₹{{ dep.amount }}?">{% csrf_token %}<button class="btn btn-primary">Pay instalment</button></form>{% endif %}
+        <form method="post" action="{% url 'deposit_close' dep.pk %}" class="inline" data-confirm="{% if dep.is_mature %}Close and receive the maturity amount?{% else %}Close early? You will receive a reduced amount.{% endif %}">{% csrf_token %}<button class="btn {% if dep.is_mature %}btn-accent{% else %}btn-danger{% endif %}">{% if dep.is_mature %}Withdraw maturity amount{% else %}Close early{% endif %}</button></form>
+      </div>
+      <p class="help">If closed today you would receive ₹{{ payout_now|floatformat:"2g" }}{% if not dep.is_mature %} (premature closure earns 1% less and nothing under 3 months){% endif %}.</p>
+      {% endif %}
+    {% elif dep.status == 'PENDING' %}<p class="empty">Waiting for bank approval.</p>
+    {% else %}<p class="empty">This deposit is {{ dep.get_status_display|lower }}.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

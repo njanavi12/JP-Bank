@@ -1,0 +1,50 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div style="display:flex;gap:1rem;align-items:center">
+    {% if profile and profile.photo %}<img class="avatar" src="{{ profile.photo.url }}" alt="">{% else %}<div class="avatar"></div>{% endif %}
+    <div><h1>Hello, {{ user.first_name|default:user.username }}</h1><span class="muted">Total balance across your accounts</span></div>
+  </div>
+  <div class="big-number">₹{{ total_balance|floatformat:"2g" }}</div>
+</div>
+
+{% if last_account %}<div class="msg info" style="margin-bottom:1.2rem">Continue where you left off: <a href="{% url 'account_detail' last_account.pk %}">{{ last_account.account_type }} · {{ last_account.account_number }}</a></div>{% endif %}
+
+<div class="quick-actions">
+  <a href="{% url 'my_applications' %}"><b>My applications</b><span>Loans, cards, deposits</span></a>
+  <a href="{% url 'cards' %}"><b>Apply for a card</b><span>Debit and credit</span></a>
+  <a href="{% url 'deposits' %}"><b>Open FD or RD</b><span>Grow your savings</span></a>
+  <a href="{% url 'rewards' %}"><b>{{ points }} reward points</b><span>Redeem rewards</span></a>
+  <a href="{% url 'my_enquiries' %}"><b>My enquiries</b><span>Support tickets</span></a>
+</div>
+{% if offers %}<div class="offer-rail" style="margin-bottom:1.4rem">{% for offer in offers %}{% include 'djangoapp/_offer_card.html' %}{% endfor %}</div>{% endif %}
+
+<div class="grid g3">
+  {% for a in accounts %}
+  <a class="acct-card" href="{% url 'account_detail' a.pk %}">
+    <div><span class="t">{{ a.account_type }} account{% if a.status != 'ACTIVE' %} · {{ a.get_status_display }}{% endif %}</span><div class="n">{{ a.account_number }}</div></div>
+    <div><span class="t">Available balance</span><div class="b">₹{{ a.balance|floatformat:"2g" }}</div></div>
+  </a>
+  {% endfor %}
+  <a class="card center" href="{% url 'create_account' %}" style="display:grid;place-content:center;text-decoration:none;min-height:170px;border-style:dashed"><strong>+ Open a new account</strong><span class="muted">Savings, Salary or Current</span></a>
+</div>
+
+<div class="grid g2" style="margin-top:1.2rem">
+  <div class="card">
+    <div class="card-head"><h3>Last 7 days</h3><div class="legend"><span><i></i>Money in</span><span><i class="out"></i>Money out</span></div></div>
+    <div class="bars">{% for d in chart %}<div class="col"><div class="pair"><i style="height:{{ d.in }}%" title="In"></i><i class="out" style="height:{{ d.out }}%" title="Out"></i></div><span>{{ d.label }}</span></div>{% endfor %}</div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Loans</h3><a class="btn btn-sm" href="{% url 'loan_apply' %}">Apply for a loan</a></div>
+    {% for l in loans %}<div style="margin-bottom:.9rem"><div style="display:flex;justify-content:space-between"><a href="{% url 'loan_detail' l.pk %}"><strong>{{ l.loan_type }} loan</strong></a><span class="badge {% if l.status == 'APPROVED' %}b-ok{% else %}b-warn{% endif %}">{{ l.get_status_display }}</span></div>
+      <small class="muted">₹{{ l.principal|floatformat:"0g" }} · EMI ₹{{ l.emi }}</small>{% if l.status == 'APPROVED' %}<div class="progress" style="margin-top:.4rem"><i style="width:{{ l.progress }}%"></i></div>{% endif %}</div>
+    {% empty %}<p class="empty">No active loans.</p>{% endfor %}
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.2rem">
+  <div class="card-head"><h3>Recent transactions</h3></div>
+  <div class="table-wrap"><table class="data ledger"><thead><tr><th>Date</th><th>Details</th><th class="r">Amount</th><th class="r">Balance</th></tr></thead><tbody>{% include 'djangoapp/_txn_rows.html' with txns=recent %}</tbody></table></div>
+</div>
+{% endblock %}

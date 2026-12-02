@@ -1,0 +1,15 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Transfer{% endblock %}
+{% block content %}
+<div class="card form-narrow"><h1 style="font-size:1.7rem">Transfer money</h1>
+<p class="muted">From {{ account.account_number }} · Balance <strong class="num">₹{{ account.balance|floatformat:"2g" }}</strong></p>
+<form method="post" class="form">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% if beneficiaries %}<div class="field"><label for="bene-pick">Saved beneficiary</label><select id="bene-pick"><option value="">— choose —</option>{% for b in beneficiaries %}<option value="{{ b.account_number }}" data-name="{{ b.beneficiary_name }}" data-bank="{{ b.bank_name }}">{{ b.beneficiary_name }} ({{ b.account_number }})</option>{% endfor %}</select></div>{% endif %}
+  <div class="field">{{ form.to_account.label_tag }}{{ form.to_account }}<div id="receiver-hint" class="hint" aria-live="polite"></div>{{ form.to_account.errors }}</div>
+  <div id="external-fields" class="form-2"><div class="field">{{ form.receiver_name.label_tag }}{{ form.receiver_name }}</div><div class="field">{{ form.receiver_bank.label_tag }}{{ form.receiver_bank }}</div></div>
+  <div class="field">{{ form.amount.label_tag }}{{ form.amount }}{{ form.amount.errors }}</div>
+  <div class="field"><label for="id_description">Remark</label>{{ form.description }}{{ form.description.errors }}</div>
+  <div class="btn-row"><button class="btn btn-primary" type="submit">Send money</button><a class="btn" href="{% url 'account_detail' account.pk %}">Cancel</a></div>
+</form></div>
+{% endblock %}

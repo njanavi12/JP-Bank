@@ -1,0 +1,24 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Reports and analytics</h1><span class="muted">A live view across every banking module.</span></div><a class="btn" href="?export=csv">Download summary (CSV)</a></div>
+<div class="grid g4">
+  <div class="card stat"><div class="v">{{ customers }}</div><div class="l">Customers</div></div>
+  <div class="card stat s2"><div class="v">{{ accounts }}</div><div class="l">Bank accounts</div></div>
+  <div class="card stat s3"><div class="v">₹{{ deposits_held|floatformat:"0g" }}</div><div class="l">Balances held</div></div>
+  <div class="card stat s4"><div class="v">{{ offers_live }}<small class="muted"> of {{ offers_total }}</small></div><div class="l">Offers live</div></div>
+</div>
+<div class="card" style="margin-top:1.1rem"><div class="card-head"><h3>Transaction value, last 14 days</h3></div>
+  <div class="bars">{% for d in chart %}<div class="col"><div class="pair"><i style="height:{{ d.pct }}%" title="₹{{ d.value|floatformat:'0g' }} in {{ d.n }} transactions"></i></div><span>{{ d.label }}</span></div>{% endfor %}</div></div>
+<div class="grid g2" style="margin-top:1.1rem">
+  <div class="card"><h3>By transaction type</h3><div class="table-wrap"><table class="data"><thead><tr><th>Type</th><th class="r">Count</th><th class="r">Total</th></tr></thead><tbody>{% for r in by_type %}<tr><td>{{ r.label }}</td><td class="r num">{{ r.n }}</td><td class="r num">₹{{ r.total|floatformat:"0g" }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">No transactions.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="card"><h3>Loans</h3><div class="table-wrap"><table class="data"><thead><tr><th>Status</th><th class="r">Count</th><th class="r">Principal</th></tr></thead><tbody>{% for r in loans %}<tr><td>{{ r.status|title }}</td><td class="r num">{{ r.n }}</td><td class="r num">₹{{ r.t|floatformat:"0g" }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">No loans.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="card"><h3>Cards</h3><div class="table-wrap"><table class="data"><tbody>{% for r in cards %}<tr><td>{{ r.status|title }}</td><td class="r num">{{ r.n }}</td></tr>{% empty %}<tr><td class="empty">No card applications.</td></tr>{% endfor %}</tbody></table></div>
+    <h4 class="mini-h">Most requested</h4><ul class="ticklist">{% for p in cards_by_product %}<li>{{ p.name }}: {{ p.n }}</li>{% endfor %}</ul></div>
+  <div class="card"><h3>Deposits</h3><dl class="kv"><dt>Live FD principal</dt><dd>₹{{ fd_live|floatformat:"0g" }}</dd><dt>Live RDs</dt><dd>{{ rd_live }}</dd></dl>
+    <div class="table-wrap"><table class="data"><tbody>{% for r in deposit_rows %}<tr><td>{{ r.scheme__kind }} {{ r.status|title }}</td><td class="r num">{{ r.n }}</td></tr>{% empty %}<tr><td class="empty">No deposits.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="card"><h3>Rewards</h3><dl class="kv"><dt>Points issued</dt><dd>{{ points_issued }}</dd><dt>Points redeemed</dt><dd>{{ points_redeemed }}</dd></dl></div>
+  <div class="card"><h3>Support tickets</h3><div class="table-wrap"><table class="data"><tbody>{% for r in tickets %}<tr><td>{{ r.status|title }}</td><td class="r num">{{ r.n }}</td></tr>{% empty %}<tr><td class="empty">No tickets.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+<div class="card" style="margin-top:1.1rem"><h3>Largest balances</h3><div class="table-wrap"><table class="data"><tbody>{% for a in top_accounts %}<tr><td>{{ a.customer_name }}<br><small class="muted">{{ a.account_number }}</small></td><td>{{ a.account_type }}</td><td class="r num">₹{{ a.balance|floatformat:"2g" }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

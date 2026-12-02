@@ -1,0 +1,46 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Rewards{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block wide %}
+<section class="page-hero"><div class="container">
+  <h1>Rewards and loyalty</h1>
+  <p class="lead">Earn points on eligible transactions and redeem them for cashback, vouchers and gifts.</p>
+  {% if is_member %}
+  <div class="points-card">
+    <div><b class="points-big">{{ summary.balance }}</b><span>points available</span></div>
+    <div><b>{{ summary.tier }}</b><span>your tier</span></div>
+    <div class="points-progress">{% if summary.next_tier %}<div class="progress"><i style="width:{{ summary.progress }}%"></i></div><span>{{ summary.to_next }} more points earned to reach {{ summary.next_tier }}</span>{% else %}<span>You are at the highest tier.</span>{% endif %}</div>
+  </div>
+  {% elif not user.is_authenticated %}<div class="btn-row"><a class="btn btn-accent btn-lg" href="{% url 'signup' %}">Join and get 100 points</a><a class="btn btn-ghost btn-lg" href="{% url 'login' %}">Log in</a></div>{% endif %}
+</div></section>
+
+<section class="band"><div class="container">
+  <div class="section-head"><h2>How you earn</h2></div>
+  <div class="earn-grid">{% for r in rules %}<div class="earn"><b>{{ r.points_per_100|floatformat:"-2" }} pts</b><span>per ₹100 on {{ r.get_txn_type_display|lower }}{% if r.min_amount %} (₹{{ r.min_amount|floatformat:"0g" }} or more){% endif %}. Up to {{ r.max_points }} points per transaction.</span></div>{% empty %}<div class="card empty">Reward rules will be announced soon.</div>{% endfor %}</div>
+
+  <div class="section-head" style="margin-top:3rem"><h2>Redeem your points</h2></div>
+  <div class="reward-grid">
+    {% for item in items %}
+    <div class="reward-item">
+      <div class="reward-kind">{{ item.get_kind_display }}</div>
+      <h3>{{ item.name }}</h3><p>{{ item.description }}</p>
+      <div class="reward-cost"><b>{{ item.points_cost }}</b> points</div>
+      {% if is_member %}
+        <form method="post" action="{% url 'redeem' item.pk %}" class="form" data-confirm="Redeem {{ item.points_cost }} points for {{ item.name }}?">{% csrf_token %}
+          {% if item.kind == 'CASHBACK' %}<select name="account" aria-label="Account to credit">{% for a in accounts %}<option value="{{ a.pk }}">{{ a.account_number }} ({{ a.account_type }})</option>{% endfor %}</select>{% endif %}
+          <button class="btn btn-primary" {% if summary.balance < item.points_cost or item.stock < 1 %}disabled{% endif %}>{% if item.stock < 1 %}Out of stock{% elif summary.balance < item.points_cost %}Need {{ item.points_cost }} points{% else %}Redeem{% endif %}</button>
+        </form>
+      {% endif %}
+    </div>
+    {% empty %}<div class="card empty">No rewards are available right now.</div>{% endfor %}
+  </div>
+
+  {% if is_member %}
+  <div class="grid g2" style="margin-top:3rem">
+    <div class="card"><div class="card-head"><h3>Points history</h3></div><div class="table-wrap"><table class="data"><tbody>{% for e in ledger %}<tr><td>{{ e.description|default:e.get_kind_display }}<br><small class="muted">{{ e.created_at|date:"d M Y" }}</small></td><td class="r num {% if e.points > 0 %}cr{% else %}dr{% endif %}">{% if e.points > 0 %}+{% endif %}{{ e.points }}</td></tr>{% empty %}<tr><td class="empty">No points yet.</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="card"><div class="card-head"><h3>My redemptions</h3></div><div class="table-wrap"><table class="data"><tbody>{% for r in redemptions %}<tr><td>{{ r.item.name }}<br><small class="muted">{{ r.requested_at|date:"d M Y" }} · {{ r.points_spent }} points</small>{% if r.remarks %}<br><small class="muted">{{ r.remarks }}</small>{% endif %}</td><td class="r"><span class="badge {% if r.status == 'APPROVED' %}b-ok{% elif r.status == 'REJECTED' %}b-bad{% else %}b-warn{% endif %}">{{ r.get_status_display }}</span></td></tr>{% empty %}<tr><td class="empty">Nothing redeemed yet.</td></tr>{% endfor %}</tbody></table></div></div>
+  </div>
+  {% endif %}
+  {% if offers %}<div class="section-head" style="margin-top:3rem"><h2>Reward offers</h2></div><div class="offer-rail">{% for offer in offers %}{% include 'djangoapp/_offer_card.html' %}{% endfor %}</div>{% endif %}
+</div></section>
+{% endblock %}

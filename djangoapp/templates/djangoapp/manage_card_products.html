@@ -1,0 +1,9 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Card catalogue{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Card catalogue</h1><span class="muted">Benefits, eligibility and fees shown to customers.</span></div><div class="btn-row"><a class="btn" href="{% url 'manage_card_applications' %}">Applications</a><a class="btn btn-primary" href="{% url 'card_product_create' %}">New card</a></div></div>
+<div class="card"><div class="table-wrap"><table class="data"><thead><tr><th>Card</th><th>Type</th><th class="r">Annual fee</th><th class="r">Min. income</th><th class="r">Applications</th><th>Status</th><th></th></tr></thead><tbody>
+{% for c in products %}<tr><td><strong>{{ c.name }}</strong><br><small class="muted">{{ c.tagline }}</small></td><td>{{ c.get_card_type_display }}</td><td class="r num">₹{{ c.annual_fee|floatformat:"0g" }}</td><td class="r num">{% if c.min_income %}₹{{ c.min_income|floatformat:"0g" }}{% else %}-{% endif %}</td><td class="r num">{{ c.n_apps }}</td><td><span class="badge {% if c.is_active %}b-ok{% else %}b-warn{% endif %}">{% if c.is_active %}Visible{% else %}Hidden{% endif %}</span></td>
+<td class="r"><div class="btn-row" style="justify-content:flex-end"><a class="btn btn-sm" href="{% url 'card_product_edit' c.pk %}">Edit</a><a class="btn btn-sm btn-danger" href="{% url 'card_product_delete' c.pk %}">Delete</a></div></td></tr>
+{% empty %}<tr><td colspan="7" class="empty">No cards yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

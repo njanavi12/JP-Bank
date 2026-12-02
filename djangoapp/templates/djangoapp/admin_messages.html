@@ -1,0 +1,45 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Inbox{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Customer enquiries</h1>
+  <div class="btn-row">
+    <a class="btn btn-sm {% if status == 'open' %}btn-primary{% endif %}" href="?status=open">Open ({{ n_open }})</a>
+    <a class="btn btn-sm {% if status == 'resolved' %}btn-primary{% endif %}" href="?status=resolved">Resolved ({{ n_resolved }})</a>
+    <a class="btn btn-sm {% if status == 'all' %}btn-primary{% endif %}" href="?status=all">All</a>
+  </div>
+</div>
+{% for m in page %}
+<div class="card" style="margin-bottom:1rem">
+  <div class="card-head">
+    <div><h3>{{ m.get_subject_display }} · {{ m.name }} <span class="badge {% if m.is_resolved %}b-ok{% else %}b-warn{% endif %}">{{ m.get_status_display }}</span>{% if m.replied_at %} <span class="badge">Replied</span>{% endif %}</h3>
+      <small class="muted">{{ m.email }} · {{ m.phone }} · {{ m.created_at|date:"d M Y H:i" }}</small></div>
+    <div class="btn-row">{% if m.status == 'OPEN' %}<form method="post" action="{% url 'ticket_in_progress' m.pk %}">{% csrf_token %}<input type="hidden" name="status" value="{{ status }}"><button class="btn btn-sm">Start working</button></form>{% endif %}
+    <form method="post" action="{% url 'resolve_message' m.pk %}">{% csrf_token %}<input type="hidden" name="status" value="{{ status }}"><button class="btn btn-sm">{% if m.is_resolved %}Reopen{% else %}Mark resolved without reply{% endif %}</button></form></div>
+  </div>
+  <p class="post-body" style="margin:0 0 1rem"><strong>Customer asked:</strong> {{ m.message }}</p>
+
+  {% if m.admin_reply %}
+  <div style="background:var(--brand-soft);border-radius:8px;padding:.9rem 1rem;margin-bottom:.8rem">
+    <small class="muted">Reply sent to {{ m.email }} by {{ m.replied_by.username|default:"admin" }} on {{ m.replied_at|date:"d M Y H:i" }}</small>
+    <p class="post-body" style="margin:.4rem 0 0">{{ m.admin_reply }}</p>
+  </div>
+  {% endif %}
+
+  <details {% if not m.admin_reply %}open{% endif %}>
+    <summary><strong>{% if m.admin_reply %}Send another reply{% else %}Write a reply{% endif %}</strong></summary>
+    <form method="post" action="{% url 'reply_message' m.pk %}" class="form reply-form" style="margin-top:.8rem">{% csrf_token %}
+      <input type="hidden" name="status" value="{{ status }}">
+      {% for key, items in reply_templates.items %}{% if key == m.subject %}
+      <div class="field"><label>Quick answer (optional)</label>
+        <select class="tpl-pick" data-subject="{{ key }}"><option value="">— choose a ready-made answer, then edit —</option>{% for title, text in items %}<option value="{{ forloop.counter0 }}">{{ title }}</option>{% endfor %}</select></div>
+      {% endif %}{% endfor %}
+      <div class="field"><label for="reply-{{ m.pk }}">Your reply (emailed to {{ m.email }})</label>
+        <textarea id="reply-{{ m.pk }}" name="reply" rows="6" required minlength="10" placeholder="Type the solution for the customer's question…"></textarea></div>
+      <div class="btn-row"><button class="btn btn-primary" type="submit">Send reply and resolve</button></div>
+    </form>
+  </details>
+</div>
+{% empty %}<div class="card empty">{% if status == 'open' %}No open enquiries. 🎉{% elif status == 'resolved' %}No resolved enquiries yet.{% else %}No enquiries yet.{% endif %}</div>{% endfor %}
+{% include 'djangoapp/_pagination.html' %}
+{{ reply_templates|json_script:"reply-templates" }}
+{% endblock %}

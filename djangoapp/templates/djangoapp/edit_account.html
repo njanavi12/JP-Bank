@@ -1,0 +1,6 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Edit account{% endblock %}
+{% block content %}
+<div class="card form-narrow"><h1 style="font-size:1.7rem">Edit account details</h1><p class="muted">{{ account.account_number }} · Balance can only change through transactions.</p>
+<form method="post" class="form">{% csrf_token %}{% include 'djangoapp/_form.html' %}<div class="btn-row"><button class="btn btn-primary" type="submit">Save changes</button><a class="btn" href="{% url 'account_detail' account.pk %}">Cancel</a></div></form></div>
+{% endblock %}

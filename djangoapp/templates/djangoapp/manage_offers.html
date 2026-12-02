@@ -1,0 +1,13 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Manage offers{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Offers</h1><span class="muted">Create offers, upload banners and set expiry dates. Customers see live offers only.</span></div><a class="btn btn-primary" href="{% url 'offer_create' %}">New offer</a></div>
+<div class="card"><div class="table-wrap"><table class="data"><thead><tr><th>Offer</th><th>Category</th><th>Runs</th><th>Banner</th><th>State</th><th></th></tr></thead><tbody>
+{% for o in offers %}<tr><td><strong>{{ o.title }}</strong><br><small class="muted">{{ o.tagline }}</small></td><td>{{ o.get_category_display }}</td><td class="num">{{ o.start_date|date:"d M" }} to {{ o.expiry_date|date:"d M Y" }}</td>
+<td>{% if o.banner %}<img class="thumb" src="{{ o.banner.url }}" alt="">{% else %}<span class="swatch o-{{ o.theme }}"></span>{% endif %}</td>
+<td><span class="badge {% if o.state == 'live' %}b-ok{% elif o.state == 'expired' %}b-bad{% else %}b-warn{% endif %}">{{ o.state|title }}</span></td>
+<td class="r"><div class="btn-row" style="justify-content:flex-end"><a class="btn btn-sm" href="{% url 'offer_edit' o.pk %}">Edit</a>
+<form class="inline" method="post" action="{% url 'offer_toggle' o.pk %}">{% csrf_token %}<button class="btn btn-sm">{% if o.is_active %}Pause{% else %}Resume{% endif %}</button></form>
+<a class="btn btn-sm btn-danger" href="{% url 'offer_delete' o.pk %}">Delete</a></div></td></tr>
+{% empty %}<tr><td colspan="6" class="empty">No offers yet. <a href="{% url 'offer_create' %}">Create the first one</a>.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+<article class="offer-card o-{{ offer.theme }}"{% if offer.banner %} style="background-image:linear-gradient(90deg,rgba(8,16,40,.78),rgba(8,16,40,.15)),url('{{ offer.banner.url }}')"{% endif %}>
+  <span class="offer-tag">{{ offer.get_category_display }}</span>
+  <h3>{{ offer.title }}</h3>
+  <p>{{ offer.tagline }}</p>
+  <div class="offer-foot">
+    <span class="offer-left">{% if offer.days_left == 0 %}Ends today{% elif offer.days_left == 1 %}Ends tomorrow{% else %}{{ offer.days_left }} days left{% endif %}</span>
+    <a class="offer-cta" href="{% url offer.target_url_name %}">View details</a>
+  </div>
+</article>

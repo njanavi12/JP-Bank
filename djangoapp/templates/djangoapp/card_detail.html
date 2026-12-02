@@ -1,0 +1,21 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}{{ card.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ card.name }}</h1><span class="muted">{{ card.get_card_type_display }} · {{ card.tagline }}</span></div>
+  <div class="btn-row"><a class="btn" href="{% url 'cards' %}">All cards</a><a class="btn btn-primary btn-lg" href="{% url 'card_apply' card.pk %}">Apply for this card</a></div></div>
+<div class="grid g2">
+  <div>{% include 'djangoapp/_card_visual.html' %}
+    <div class="card" style="margin-top:1.1rem"><h3>Fees and limits</h3>
+      <dl class="kv"><dt>Joining fee</dt><dd>{% if card.joining_fee %}₹{{ card.joining_fee|floatformat:"0g" }}{% else %}Nil{% endif %}</dd>
+        <dt>Annual fee</dt><dd>{% if card.annual_fee %}₹{{ card.annual_fee|floatformat:"0g" }}{% else %}Nil{% endif %}</dd>
+        {% if card.is_credit %}<dt>Credit limit</dt><dd>Up to ₹{{ card.credit_limit|floatformat:"0g" }}</dd><dt>Interest on dues</dt><dd>{{ card.interest_rate }}% per month</dd>{% endif %}
+        <dt>Reward rate</dt><dd>{% if card.reward_rate %}{{ card.reward_rate }} points per ₹100{% else %}Not applicable{% endif %}</dd></dl></div>
+  </div>
+  <div>
+    <div class="card"><h3>Benefits</h3><ul class="ticklist">{% for b in card.benefit_list %}<li>{{ b }}</li>{% empty %}<li>Details coming soon.</li>{% endfor %}</ul></div>
+    <div class="card" style="margin-top:1.1rem"><h3>Eligibility</h3>
+      <ul class="ticklist"><li>Age {{ card.min_age }} or above</li>{% if card.min_income %}<li>Annual income of ₹{{ card.min_income|floatformat:"0g" }} or more</li>{% endif %}{% if card.min_balance %}<li>Account balance of ₹{{ card.min_balance|floatformat:"0g" }} or more</li>{% endif %}{% for e in card.eligibility_list %}<li>{{ e }}</li>{% endfor %}</ul>
+      <p class="help">A card manager checks these conditions before approving your application.</p></div>
+  </div>
+</div>
+{% endblock %}

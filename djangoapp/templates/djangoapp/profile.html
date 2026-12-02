@@ -1,0 +1,16 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My profile</h1></div>
+<div class="grid g2">
+  <div class="card center">
+    {% if profile.photo %}<img class="avatar avatar-lg" src="{{ profile.photo.url }}" alt="Profile photo">{% else %}<div class="avatar avatar-lg"></div>{% endif %}
+    <h2 style="margin-top:.8rem">{{ user.get_full_name|default:user.username }}</h2>
+    <p class="muted">{{ user.email }}{% if is_admin_user %} · Administrator{% endif %}</p>
+    <a class="btn btn-sm" href="{% url 'password_change' %}">Change password</a>
+  </div>
+  <div class="card"><h3>Upload a new photo</h3>
+    <form method="post" enctype="multipart/form-data" class="form">{% csrf_token %}{% include 'djangoapp/_form.html' %}<button class="btn btn-primary" type="submit">Save photo</button></form>
+    <p class="help">JPG or PNG, up to 5 MB.</p></div>
+</div>
+{% endblock %}

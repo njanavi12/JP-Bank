@@ -1,0 +1,22 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}My applications{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My applications</h1><span class="muted">Track every loan, card, deposit and reward request in one place.</span></div>
+  <div class="btn-row"><a class="btn" href="{% url 'loan_apply' %}">Apply for a loan</a><a class="btn" href="{% url 'cards' %}">Apply for a card</a><a class="btn" href="{% url 'deposits' %}">Open a deposit</a></div></div>
+
+<div class="card"><div class="card-head"><h3>Loans</h3></div><div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>Loan</th><th class="r">Amount</th><th>Applied</th><th>Status</th><th>Bank remarks</th><th></th></tr></thead><tbody>
+{% for loan in loans %}<tr><td>{{ loan.pk }}</td><td>{{ loan.loan_type }}</td><td class="r num">₹{{ loan.principal|floatformat:"0g" }}</td><td>{{ loan.applied_at|date:"d M Y" }}</td><td>{% include 'djangoapp/_loan_badge.html' %}{% if loan.document and loan.status == 'PENDING' %} <span class="badge {% if loan.docs_verified %}b-ok{% else %}b-warn{% endif %}">{% if loan.docs_verified %}Documents verified{% else %}Documents awaiting check{% endif %}</span>{% endif %}</td><td><small class="muted">{{ loan.remarks|default:"-" }}</small></td><td><a class="btn btn-sm" href="{% url 'loan_detail' loan.pk %}">Open</a></td></tr>
+{% empty %}<tr><td colspan="7" class="empty">No loan applications yet. <a href="{% url 'loan_products' %}">See loans</a>.</td></tr>{% endfor %}</tbody></table></div></div>
+
+<div class="card" style="margin-top:1.1rem"><div class="card-head"><h3>Cards</h3></div><div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>Card</th><th>Account</th><th>Applied</th><th>Status</th><th>Bank remarks</th></tr></thead><tbody>
+{% for a in card_apps %}<tr><td>{{ a.pk }}</td><td>{{ a.product.name }}{% if a.card_last4 %}<br><small class="muted">Card ending {{ a.card_last4 }}{% if a.credit_limit_granted %} · limit ₹{{ a.credit_limit_granted|floatformat:"0g" }}{% endif %}</small>{% endif %}</td><td class="num">{{ a.account.account_number }}</td><td>{{ a.applied_at|date:"d M Y" }}</td><td><span class="badge {% if a.status == 'APPROVED' %}b-ok{% elif a.status == 'REJECTED' %}b-bad{% else %}b-warn{% endif %}">{{ a.get_status_display }}</span></td><td><small class="muted">{{ a.remarks|default:"-" }}</small></td></tr>
+{% empty %}<tr><td colspan="6" class="empty">No card applications yet. <a href="{% url 'cards' %}">Browse cards</a>.</td></tr>{% endfor %}</tbody></table></div></div>
+
+<div class="card" style="margin-top:1.1rem"><div class="card-head"><h3>Fixed and recurring deposits</h3></div><div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>Scheme</th><th class="r">Amount</th><th>Tenure</th><th class="r">Maturity</th><th>Status</th><th></th></tr></thead><tbody>
+{% for d in deposit_apps %}<tr><td>{{ d.pk }}</td><td>{{ d.scheme.name }}<br><small class="muted">{{ d.interest_rate }}% p.a.</small></td><td class="r num">₹{{ d.amount|floatformat:"0g" }}{% if d.kind == 'RD' %}/mo{% endif %}</td><td>{{ d.tenure_months }} months</td><td class="r num">₹{{ d.maturity_amount|floatformat:"0g" }}</td><td><span class="badge {% if d.status == 'ACTIVE' or d.status == 'MATURED' %}b-ok{% elif d.status == 'REJECTED' %}b-bad{% else %}b-warn{% endif %}">{{ d.get_status_display }}</span></td><td><a class="btn btn-sm" href="{% url 'deposit_detail' d.pk %}">Open</a></td></tr>
+{% empty %}<tr><td colspan="7" class="empty">No deposits yet. <a href="{% url 'deposits' %}">See schemes</a>.</td></tr>{% endfor %}</tbody></table></div></div>
+
+<div class="card" style="margin-top:1.1rem"><div class="card-head"><h3>Reward redemptions</h3><a class="btn btn-sm" href="{% url 'rewards' %}">Rewards</a></div><div class="table-wrap"><table class="data"><tbody>
+{% for r in redemptions %}<tr><td>{{ r.item.name }}<br><small class="muted">{{ r.requested_at|date:"d M Y" }} · {{ r.points_spent }} points</small></td><td class="r"><span class="badge {% if r.status == 'APPROVED' %}b-ok{% elif r.status == 'REJECTED' %}b-bad{% else %}b-warn{% endif %}">{{ r.get_status_display }}</span></td></tr>
+{% empty %}<tr><td class="empty">No redemptions yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

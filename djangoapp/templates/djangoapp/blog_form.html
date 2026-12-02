@@ -1,0 +1,6 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}{% if object %}Edit post{% else %}New post{% endif %}{% endblock %}
+{% block content %}
+<div class="card form-narrow" style="max-width:720px"><h1 style="font-size:1.7rem">{% if object %}Edit post{% else %}Write a post{% endif %}</h1>
+<form method="post" class="form">{% csrf_token %}{% include 'djangoapp/_form.html' %}<div class="btn-row"><button class="btn btn-primary" type="submit">{% if object %}Save changes{% else %}Publish{% endif %}</button><a class="btn" href="{% url 'blog' %}">Cancel</a></div></form></div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Loans{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block wide %}
+<section class="page-hero">
+  <div class="container">
+    <h1>Loans with the EMI shown before you apply</h1>
+    <p class="lead">Home, education, vehicle and personal loans from ₹10,000 to ₹50 lakh. Rates are fixed for the full tenure and calculated on the reducing balance.</p>
+    <div class="btn-row">
+      <a class="btn btn-accent btn-lg" href="{% url 'loan_apply' %}">Apply for a loan</a>
+      <a class="btn btn-ghost btn-lg" href="#calculator">Use the calculator</a>
+      {% if is_customer_user %}<a class="btn btn-ghost btn-lg" href="{% url 'loan_list' %}">My loans</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="band" id="calculator">
+  <div class="container">
+    <div class="section-head"><h2>Loan EMI calculator</h2><p>Choose a loan type, then set the amount and tenure.</p></div>
+    <div class="calc-shell">{% include 'djangoapp/_loan_calc.html' with prefix='l-loan' %}</div>
+  </div>
+</section>
+
+<section class="band band-alt">
+  <div class="container">
+    <div class="section-head"><h2>Choose your loan</h2></div>
+    <div class="loan-cards">
+      {% for p in products %}
+      <div class="loan-card">
+        <h3>{{ p.name }} loan</h3><div class="sub">{{ p.blurb }}</div>
+        <div class="rate">{{ p.rate }}%<small> p.a.</small></div>
+        <ul>
+          <li><span>Amount</span><b>₹10K to ₹50L</b></li>
+          <li><span>Tenure</span><b>6 to 360 months</b></li>
+          <li><span>EMI on ₹1L for 12 months</span><b class="num">₹{{ p.sample_emi|floatformat:"0g" }}</b></li>
+        </ul>
+        <a class="btn btn-primary" href="{% url 'loan_apply' %}">Apply now</a>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="fine">EMI uses the reducing-balance method. Final approval is at the bank's discretion after a loan officer verifies your documents.</p>
+  </div>
+</section>
+
+{% if offers %}<section class="band"><div class="container"><div class="section-head"><h2>Loan offers</h2></div><div class="offer-rail">{% for offer in offers %}{% include 'djangoapp/_offer_card.html' %}{% endfor %}</div></div></section>{% endif %}
+
+<section class="band {% if not offers %}{% else %}band-alt{% endif %}">
+  <div class="container two-col">
+    <div>
+      <div class="section-head"><h2>Documents you need</h2></div>
+      <ul class="ticklist"><li>Identity proof (Aadhaar or PAN)</li><li>Address proof</li><li>Last 3 months' salary slips, or 6 months' bank statement</li><li>Passport size photograph</li><li>Property or vehicle papers for home and vehicle loans</li></ul>
+      <p class="fine">You can upload one proof while applying. A loan officer verifies it before the loan is approved.</p>
+    </div>
+    <div>
+      <div class="section-head"><h2>How a loan is decided</h2></div>
+      <div class="steps steps-v">
+        <div class="step"><h3>Apply online</h3><p>Your EMI is calculated instantly.</p></div>
+        <div class="step"><h3>Document check</h3><p>A loan officer verifies what you submitted.</p></div>
+        <div class="step"><h3>Decision with remarks</h3><p>Approved loans are credited to your account. Track the status under My applications.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

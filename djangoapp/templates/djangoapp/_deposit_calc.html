@@ -1,0 +1,23 @@
+{% comment %}Needs: kind ('FD' or 'RD'), schemes (list), prefix{% endcomment %}
+<div class="calc-box" data-calc="deposit" data-kind="{{ kind }}" data-url="{% url 'deposit_calc_api' %}" data-apply-url="{% url 'deposit_apply' 0 %}">
+  <div class="calc-controls">
+    <div class="field"><label for="{{ prefix }}-scheme">Scheme</label>
+      <select id="{{ prefix }}-scheme" data-in="scheme">
+        {% for s in schemes %}<option value="{{ s.pk }}" data-rate="{{ s.interest_rate }}" data-senior="{{ s.senior_bonus }}" data-min="{{ s.min_amount|floatformat:0 }}" data-max="{{ s.max_amount|floatformat:0 }}" data-min-months="{{ s.min_tenure_months }}" data-max-months="{{ s.max_tenure_months }}">{{ s.name }} · {{ s.interest_rate }}%</option>{% endfor %}
+      </select></div>
+    <div class="row"><label for="{{ prefix }}-amount">{% if kind == 'RD' %}Monthly instalment{% else %}Deposit amount{% endif %}</label><output data-out="amount">—</output></div>
+    <input id="{{ prefix }}-amount" data-in="amount" type="range" min="500" max="100000" step="500" value="5000">
+    <div class="row"><label for="{{ prefix }}-months">Tenure</label><output data-out="months">—</output></div>
+    <input id="{{ prefix }}-months" data-in="months" type="range" min="6" max="120" step="1" value="12">
+    <label class="check"><input type="checkbox" data-in="senior"> Senior citizen (60 years or more)</label>
+  </div>
+  <div class="calc-result" aria-live="polite">
+    <div class="donut" role="img" aria-label="Share of money invested and interest earned"><div><b data-out="maturity">—</b><small>at maturity</small></div></div>
+    <ul class="calc-legend">
+      <li><i class="dot-a"></i>You invest<b data-out="invested">—</b></li>
+      <li><i class="dot-b"></i>Interest earned<b data-out="interest">—</b></li>
+      <li>Interest rate<b data-out="rate">—</b></li>
+    </ul>
+    <a class="btn btn-primary" data-apply href="{% url 'deposits' %}">Start this {{ kind }}</a>
+  </div>
+</div>

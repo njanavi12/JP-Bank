@@ -1,0 +1,12 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Open an account{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Open a bank account</h1><a class="btn" href="{% url 'accounts' %}">Compare account types</a></div>
+<div class="card form-narrow" style="max-width:720px">
+  <form method="post" enctype="multipart/form-data" class="form">{% csrf_token %}
+    {% include 'djangoapp/_form.html' %}
+    <p class="help">Your opening deposit is recorded as the first entry in your passbook. Savings accounts must keep ₹500.</p>
+    <button class="btn btn-primary" type="submit">Open account</button>
+  </form>
+</div>
+{% endblock %}

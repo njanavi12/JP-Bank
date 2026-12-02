@@ -1,0 +1,22 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Manage loans{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Loan applications</h1><span class="muted">Verify documents, then approve or reject with a remark.</span></div><div class="btn-row">{% for s in statuses %}<a class="btn btn-sm {% if s == status %}btn-primary{% endif %}" href="?status={{ s }}">{{ s|title }}</a>{% endfor %}</div></div>
+<div class="card"><div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>Customer</th><th>Loan</th><th class="r">Amount</th><th class="r">EMI</th><th style="min-width:230px">Repayment</th><th>Next due</th><th>Status</th><th style="min-width:270px"></th></tr></thead><tbody>
+{% for loan in page %}<tr><td><a href="{% url 'loan_detail' loan.pk %}">{{ loan.pk }}</a></td>
+<td>{{ loan.account.customer_name }}<br><small class="muted">{{ loan.account.account_number }}</small></td>
+<td>{{ loan.loan_type }}<br><small class="muted">{{ loan.interest_rate }}% · {{ loan.tenure_months }}m</small></td>
+<td class="r num">₹{{ loan.principal|floatformat:"0g" }}</td><td class="r num">₹{{ loan.emi|floatformat:"2g" }}</td>
+<td>{% if loan.is_running %}{% include 'djangoapp/_repay_cell.html' %}{% elif loan.status == 'PENDING' %}<small class="muted">Account balance <b class="num">₹{{ loan.account.balance|floatformat:"0g" }}</b><br>{{ loan.purpose }}</small>{% else %}<small class="muted">{{ loan.remarks|default:"—" }}</small>{% endif %}</td>
+<td class="num">{% if loan.next_due_date %}{{ loan.next_due_date|date:"d M Y" }}{% else %}<span class="muted">—</span>{% endif %}</td>
+<td>{% include 'djangoapp/_loan_badge.html' %}</td>
+<td>{% if loan.status == 'PENDING' %}
+  <div class="doc-line">{% if loan.document %}<a href="{% url 'download_loan_document' loan.pk %}">View document</a> <span class="badge {% if loan.docs_verified %}b-ok{% else %}b-warn{% endif %}">{% if loan.docs_verified %}Verified{% else %}Not verified{% endif %}</span>
+    {% if not loan.docs_verified and is_loan_officer or not loan.docs_verified and is_admin_user %}<form class="inline" method="post" action="{% url 'loan_verify_docs' loan.pk %}">{% csrf_token %}<button class="btn btn-sm">Mark verified</button></form>{% endif %}
+    {% else %}<small class="muted">No document attached</small>{% endif %}</div>
+  <form method="post" action="{% url 'loan_decision' loan.pk 'approve' %}" class="decide" data-confirm="Approve and credit ₹{{ loan.principal|floatformat:"0g" }}?">{% csrf_token %}<input type="text" name="remarks" placeholder="Remark (optional)" maxlength="200"><button class="btn btn-sm btn-primary" {% if loan.document and not loan.docs_verified %}disabled title="Verify the document first"{% endif %}>Approve</button></form>
+  <form method="post" action="{% url 'loan_decision' loan.pk 'reject' %}" class="decide" data-confirm="Reject this loan?">{% csrf_token %}<input type="text" name="remarks" placeholder="Reason for rejection" maxlength="200"><button class="btn btn-sm btn-danger">Reject</button></form>
+{% else %}<a class="btn btn-sm" href="{% url 'loan_detail' loan.pk %}">Details</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="9" class="empty">No {{ status|lower }} loans.</td></tr>{% endfor %}
+</tbody></table></div>{% include 'djangoapp/_pagination.html' with qs='status='|add:status %}</div>
+{% endblock %}

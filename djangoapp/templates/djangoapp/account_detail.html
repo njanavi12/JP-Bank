@@ -1,0 +1,46 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}{{ account.account_number }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ account.account_type }} account</h1><span class="muted">{{ account.customer_name }}</span></div>
+  <div class="btn-row"><a class="btn" href="{% url 'statement' account.pk %}">Statement</a><a class="btn" href="{% url 'edit_account' account.pk %}">Edit details</a>
+  {% if is_admin_user %}<form class="inline" method="post" action="{% url 'toggle_freeze' account.pk %}" data-confirm="Change account status?">{% csrf_token %}<button class="btn btn-danger" type="submit">{% if account.status == 'FROZEN' %}Unfreeze{% else %}Freeze{% endif %}</button></form>{% endif %}</div></div>
+
+<div class="grid g2">
+  <div class="acct-card"><div><span class="t">{{ account.get_status_display }} · opened {{ account.created_at|date:"d M Y" }}</span><div class="n">{{ account.account_number }}</div></div>
+    <div><span class="t">Available balance</span><div class="b">₹{{ account.balance|floatformat:"2g" }}</div></div></div>
+  <div class="card">
+    <h3>Quick actions</h3>
+    {% if is_owner %}
+      <div class="btn-row"><a class="btn btn-accent" href="{% url 'transfer' account.pk %}">Transfer money</a></div>
+      <p class="help" style="margin-top:.9rem">Debited today: ₹{{ spent_today|floatformat:"2g" }} of ₹{{ limit|floatformat:"0g" }} daily limit.</p>
+      <div class="progress"><i style="width:{% widthratio spent_today limit 100 %}%"></i></div>
+      <p class="help" style="margin-top:.9rem">To put in or take out cash, visit a JP Bank branch or ATM. Online, money moves by transfer.</p>
+    {% elif is_admin %}
+      <p class="muted" style="margin:0 0 .6rem">Branch cash counter</p>
+      <div class="btn-row"><a class="btn btn-primary" href="{% url 'deposit' account.pk %}">Cash deposit</a><a class="btn" href="{% url 'withdraw' account.pk %}">Cash withdrawal</a></div>
+      <p class="help" style="margin-top:.9rem">Record cash handed over or paid out at the branch. Customers move money online by transfer only.</p>
+    {% endif %}
+    <dl class="kv" style="margin-top:1rem"><dt>Email</dt><dd>{{ account.email|default:"—" }}</dd><dt>Phone</dt><dd>{{ account.phone|default:"—" }}</dd><dt>Date of birth</dt><dd>{{ account.date_of_birth|default:"—" }}</dd><dt>Min. balance</dt><dd>₹{{ account.min_balance }}</dd></dl>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.2rem">
+  <div class="card-head"><h3>Recent transactions</h3><a href="{% url 'statement' account.pk %}">Full statement</a></div>
+  <div class="table-wrap"><table class="data ledger"><thead><tr><th>Date</th><th>Details</th><th class="r">Amount</th><th class="r">Balance</th></tr></thead><tbody>{% include 'djangoapp/_txn_rows.html' with txns=recent %}</tbody></table></div>
+</div>
+
+<div class="grid g2" style="margin-top:1.2rem">
+  <div class="card"><div class="card-head"><h3>Beneficiaries</h3></div>
+    {% for b in beneficiaries %}<div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--line)">
+      <div><strong>{{ b.beneficiary_name }}</strong><br><small class="muted">{{ b.account_number }} · {{ b.bank_name }}{% if b.ifsc_code %} · {{ b.ifsc_code }}{% endif %}</small></div>
+      {% if is_owner %}<form class="inline" method="post" action="{% url 'delete_beneficiary' account.pk b.pk %}" data-confirm="Remove this beneficiary?">{% csrf_token %}<button class="btn btn-sm btn-danger">Remove</button></form>{% endif %}</div>
+    {% empty %}<p class="empty">No beneficiaries saved.</p>{% endfor %}
+    {% if is_owner %}<details style="margin-top:1rem"><summary><strong>Add beneficiary</strong></summary>
+      <form method="post" action="{% url 'add_beneficiary' account.pk %}" class="form" style="margin-top:.8rem">{% csrf_token %}{% include 'djangoapp/_form.html' with form=bene_form %}<button class="btn btn-primary" type="submit">Save beneficiary</button></form></details>{% endif %}
+  </div>
+  <div class="card"><div class="card-head"><h3>Loans on this account</h3>{% if is_owner %}<a class="btn btn-sm" href="{% url 'loan_apply' %}">Apply</a>{% endif %}</div>
+    {% for l in loans %}<div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--line)"><a href="{% url 'loan_detail' l.pk %}">{{ l.loan_type }} · ₹{{ l.principal|floatformat:"0g" }}</a><span class="badge">{{ l.get_status_display }}</span></div>
+    {% empty %}<p class="empty">No loans.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

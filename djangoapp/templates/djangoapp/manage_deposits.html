@@ -1,0 +1,20 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Manage deposits{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Fixed and recurring deposits</h1><span class="muted">Approve applications and manage the schemes customers can choose.</span></div></div>
+<div class="tabs"><a class="tab-link {% if tab == 'applications' %}on{% endif %}" href="{% url 'manage_deposits' %}">Applications{% if pending %} ({{ pending }}){% endif %}</a><a class="tab-link {% if tab == 'schemes' %}on{% endif %}" href="{% url 'manage_deposit_schemes' %}">Schemes</a></div>
+{% if tab == 'applications' %}
+<div class="btn-row" style="margin-bottom:1rem">{% for s in statuses %}<a class="btn btn-sm {% if s == status %}btn-primary{% endif %}" href="?status={{ s }}">{{ s|title }}</a>{% endfor %}</div>
+<div class="card"><div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>Customer</th><th>Scheme</th><th class="r">Amount</th><th>Tenure</th><th class="r">Maturity</th><th>Status</th><th style="min-width:250px"></th></tr></thead><tbody>
+{% for d in page %}<tr><td><a href="{% url 'deposit_detail' d.pk %}">{{ d.pk }}</a></td><td>{{ d.account.customer_name }}<br><small class="muted">{{ d.account.account_number }} · balance ₹{{ d.account.balance|floatformat:"0g" }}</small></td><td>{{ d.scheme.name }}<br><small class="muted">{{ d.interest_rate }}% p.a.</small></td><td class="r num">₹{{ d.amount|floatformat:"0g" }}{% if d.kind == 'RD' %}/mo{% endif %}</td><td>{{ d.tenure_months }} months</td><td class="r num">₹{{ d.maturity_amount|floatformat:"0g" }}</td>
+<td><span class="badge {% if d.status == 'ACTIVE' or d.status == 'MATURED' %}b-ok{% elif d.status == 'REJECTED' %}b-bad{% else %}b-warn{% endif %}">{{ d.get_status_display }}</span></td>
+<td>{% if d.status == 'PENDING' %}<form class="inline" method="post" action="{% url 'deposit_decision' d.pk 'approve' %}" data-confirm="Approve and debit ₹{{ d.amount|floatformat:'0g' }} from the account?">{% csrf_token %}<button class="btn btn-sm btn-primary">Approve</button></form>
+<form class="inline" method="post" action="{% url 'deposit_decision' d.pk 'reject' %}">{% csrf_token %}<input type="text" name="remarks" placeholder="Reason" style="width:110px;padding:.3rem .5rem"><button class="btn btn-sm btn-danger">Reject</button></form>{% else %}<small class="muted">{{ d.remarks|default:"-" }}</small>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8" class="empty">No {{ status|lower }} applications.</td></tr>{% endfor %}</tbody></table></div>{% include 'djangoapp/_pagination.html' %}</div>
+{% else %}
+<div class="card"><div class="card-head"><h3>Schemes</h3><a class="btn btn-primary btn-sm" href="{% url 'scheme_create' %}">New scheme</a></div><div class="table-wrap"><table class="data"><thead><tr><th>Scheme</th><th>Type</th><th class="r">Rate</th><th class="r">Senior</th><th class="r">Minimum</th><th>Tenure</th><th class="r">Applications</th><th>Status</th><th></th></tr></thead><tbody>
+{% for s in schemes %}<tr><td><strong>{{ s.name }}</strong><br><small class="muted">{{ s.description }}</small></td><td>{{ s.kind }}</td><td class="r num">{{ s.interest_rate }}%</td><td class="r num">+{{ s.senior_bonus }}%</td><td class="r num">₹{{ s.min_amount|floatformat:"0g" }}</td><td>{{ s.min_tenure_months }} to {{ s.max_tenure_months }} m</td><td class="r num">{{ s.n_apps }}</td><td><span class="badge {% if s.is_active %}b-ok{% else %}b-warn{% endif %}">{% if s.is_active %}Open{% else %}Hidden{% endif %}</span></td>
+<td class="r"><div class="btn-row" style="justify-content:flex-end"><a class="btn btn-sm" href="{% url 'scheme_edit' s.pk %}">Edit</a><form class="inline" method="post" action="{% url 'scheme_delete' s.pk %}" data-confirm="Delete this scheme?">{% csrf_token %}<button class="btn btn-sm btn-danger">Delete</button></form></div></td></tr>
+{% empty %}<tr><td colspan="9" class="empty">No schemes yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+{% endblock %}

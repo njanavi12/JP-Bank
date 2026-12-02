@@ -1,0 +1,7 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card form-narrow center"><h1 style="font-size:1.7rem">{{ title }}</h1>
+<p>Are you sure you want to delete <strong>{{ object }}</strong>?</p>{% if warning %}<p class="muted">{{ warning }}</p>{% endif %}
+<form method="post" class="btn-row" style="justify-content:center">{% csrf_token %}<button class="btn btn-danger" type="submit">Yes, delete</button><a class="btn" href="{% url cancel %}">Cancel</a></form></div>
+{% endblock %}

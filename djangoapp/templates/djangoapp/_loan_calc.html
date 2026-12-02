@@ -1,0 +1,23 @@
+<div class="calc-box" data-calc="loan" data-url="{% url 'emi_api' %}">
+  <div class="calc-controls">
+    <div class="seg" role="group" aria-label="Loan type">
+      {% for t in loan_types %}<button type="button" data-type="{{ t }}" aria-pressed="{% if forloop.counter == 2 %}true{% else %}false{% endif %}">{{ t }}</button>{% endfor %}
+    </div>
+    <div class="row"><label for="{{ prefix }}-amount">Loan amount</label><output data-out="amount">₹5,00,000</output></div>
+    <input id="{{ prefix }}-amount" data-in="amount" type="range" min="10000" max="5000000" step="10000" value="500000">
+    <div class="range-ends"><span>₹10,000</span><span>₹50,00,000</span></div>
+    <div class="row"><label for="{{ prefix }}-months">Tenure</label><output data-out="months">60 months</output></div>
+    <input id="{{ prefix }}-months" data-in="months" type="range" min="6" max="240" step="6" value="60">
+    <div class="range-ends"><span>6 months</span><span>20 years</span></div>
+  </div>
+  <div class="calc-result" aria-live="polite">
+    <div class="donut" role="img" aria-label="Share of principal and interest in total payable"><div><b data-out="emi">—</b><small>per month</small></div></div>
+    <ul class="calc-legend">
+      <li><i class="dot-a"></i>Principal<b data-out="principal">—</b></li>
+      <li><i class="dot-b"></i>Total interest<b data-out="interest">—</b></li>
+      <li>Interest rate<b data-out="rate">—</b></li>
+      <li>Total payable<b data-out="total">—</b></li>
+    </ul>
+    <a class="btn btn-primary" href="{% url 'loan_apply' %}">Apply for this loan</a>
+  </div>
+</div>

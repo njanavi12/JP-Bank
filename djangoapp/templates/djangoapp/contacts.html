@@ -1,0 +1,17 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Contact us</h1></div>
+<div class="grid g2">
+  <div class="card">
+    <h2>Send an enquiry</h2>
+    <form method="post" id="contact-form" class="form" novalidate>{% csrf_token %}{% include 'djangoapp/_form.html' %}
+      <button class="btn btn-primary" type="submit">Send enquiry</button></form>
+  </div>
+  <div class="card">
+    <h2>Branch &amp; help desk</h2>
+    <dl class="kv"><dt>Head office</dt><dd>JP Bank, MG Road, Bengaluru 560001</dd><dt>Phone</dt><dd>1800-123-4567 (toll free)</dd><dt>Email</dt><dd>support@jpbank.test</dd><dt>Hours</dt><dd>Mon–Sat, 9:30 am – 5 pm</dd></dl>
+    <p class="help" style="margin-top:1rem">Never share your OTP, PIN or password with anyone, including bank staff.</p>
+  </div>
+</div>
+{% endblock %}

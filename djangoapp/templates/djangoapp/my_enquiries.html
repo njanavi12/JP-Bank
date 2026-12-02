@@ -1,0 +1,12 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}My enquiries{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My enquiries</h1><a class="btn btn-primary" href="{% url 'contacts' %}">New enquiry</a></div>
+{% for t in tickets %}
+<div class="card" style="margin-bottom:1rem"><div class="card-head"><div><h3>{{ t.get_subject_display }}</h3><small class="muted">Sent {{ t.created_at|date:"d M Y H:i" }}</small></div>
+  <span class="badge {% if t.status == 'RESOLVED' %}b-ok{% elif t.status == 'IN_PROGRESS' %}b-warn{% endif %}">{{ t.get_status_display }}</span></div>
+  <p class="post-body">{{ t.message }}</p>
+  {% if t.admin_reply %}<div class="reply-box"><small class="muted">Reply from JP Bank, {{ t.replied_at|date:"d M Y" }}</small><p class="post-body">{{ t.admin_reply }}</p></div>{% endif %}
+</div>
+{% empty %}<div class="card empty">You have not sent any enquiries. <a href="{% url 'contacts' %}">Contact us</a>.</div>{% endfor %}
+{% endblock %}

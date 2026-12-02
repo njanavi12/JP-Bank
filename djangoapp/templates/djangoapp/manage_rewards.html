@@ -1,0 +1,27 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Manage rewards{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Rewards and loyalty</h1><span class="muted">{{ points_issued }} points issued · {{ points_redeemed }} redeemed</span></div></div>
+<div class="tabs"><a class="tab-link {% if tab == 'requests' %}on{% endif %}" href="{% url 'manage_rewards' %}">Redemption requests{% if pending %} ({{ pending }}){% endif %}</a><a class="tab-link {% if tab == 'rules' %}on{% endif %}" href="{% url 'manage_rewards_rules' %}">Earning rules</a><a class="tab-link {% if tab == 'items' %}on{% endif %}" href="{% url 'manage_rewards_items' %}">Reward catalogue</a></div>
+
+{% if tab == 'requests' %}
+<div class="card"><div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>Customer</th><th>Reward</th><th class="r">Points</th><th>Requested</th><th>Status</th><th style="min-width:260px"></th></tr></thead><tbody>
+{% for r in page %}<tr><td>{{ r.pk }}</td><td>{{ r.user.username }}</td><td>{{ r.item.name }}{% if r.account %}<br><small class="muted">to {{ r.account.account_number }}</small>{% endif %}</td><td class="r num">{{ r.points_spent }}</td><td>{{ r.requested_at|date:"d M Y" }}</td>
+<td><span class="badge {% if r.status == 'APPROVED' %}b-ok{% elif r.status == 'REJECTED' %}b-bad{% else %}b-warn{% endif %}">{{ r.get_status_display }}</span>{% if r.remarks %}<br><small class="muted">{{ r.remarks }}</small>{% endif %}</td>
+<td>{% if r.status == 'PENDING' %}<form class="inline" method="post" action="{% url 'redemption_decision' r.pk 'approve' %}">{% csrf_token %}<button class="btn btn-sm btn-primary">Fulfil</button></form>
+<form class="inline" method="post" action="{% url 'redemption_decision' r.pk 'reject' %}">{% csrf_token %}<input type="text" name="remarks" placeholder="Reason" style="width:120px;padding:.3rem .5rem"><button class="btn btn-sm btn-danger">Reject</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty">No redemption requests yet.</td></tr>{% endfor %}</tbody></table></div>{% include 'djangoapp/_pagination.html' %}</div>
+
+{% elif tab == 'rules' %}
+<div class="card"><div class="card-head"><h3>Which transactions earn points</h3><a class="btn btn-primary btn-sm" href="{% url 'reward_rule_create' %}">New rule</a></div><div class="table-wrap"><table class="data"><thead><tr><th>Rule</th><th>Transaction</th><th class="r">Points per ₹100</th><th class="r">Minimum</th><th class="r">Cap</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in rules %}<tr><td><strong>{{ r.name }}</strong></td><td>{{ r.get_txn_type_display }}</td><td class="r num">{{ r.points_per_100 }}</td><td class="r num">₹{{ r.min_amount|floatformat:"0g" }}</td><td class="r num">{{ r.max_points }}</td><td><span class="badge {% if r.is_active %}b-ok{% else %}b-warn{% endif %}">{% if r.is_active %}Active{% else %}Off{% endif %}</span></td>
+<td class="r"><div class="btn-row" style="justify-content:flex-end"><a class="btn btn-sm" href="{% url 'reward_rule_edit' r.pk %}">Edit</a><form class="inline" method="post" action="{% url 'reward_rule_delete' r.pk %}" data-confirm="Delete this rule?">{% csrf_token %}<button class="btn btn-sm btn-danger">Delete</button></form></div></td></tr>
+{% empty %}<tr><td colspan="7" class="empty">No rules yet, so no points are being earned.</td></tr>{% endfor %}</tbody></table></div></div>
+
+{% else %}
+<div class="card"><div class="card-head"><h3>What customers can redeem</h3><a class="btn btn-primary btn-sm" href="{% url 'reward_item_create' %}">New reward</a></div><div class="table-wrap"><table class="data"><thead><tr><th>Reward</th><th>Kind</th><th class="r">Points</th><th class="r">Cash value</th><th class="r">Stock</th><th>Status</th><th></th></tr></thead><tbody>
+{% for i in items %}<tr><td><strong>{{ i.name }}</strong><br><small class="muted">{{ i.description }}</small></td><td>{{ i.get_kind_display }}</td><td class="r num">{{ i.points_cost }}</td><td class="r num">{% if i.cash_value %}₹{{ i.cash_value|floatformat:"0g" }}{% else %}-{% endif %}</td><td class="r num">{{ i.stock }}</td><td><span class="badge {% if i.is_active %}b-ok{% else %}b-warn{% endif %}">{% if i.is_active %}Visible{% else %}Hidden{% endif %}</span></td>
+<td class="r"><div class="btn-row" style="justify-content:flex-end"><a class="btn btn-sm" href="{% url 'reward_item_edit' i.pk %}">Edit</a><form class="inline" method="post" action="{% url 'reward_item_delete' i.pk %}" data-confirm="Delete this reward?">{% csrf_token %}<button class="btn btn-sm btn-danger">Delete</button></form></div></td></tr>
+{% empty %}<tr><td colspan="7" class="empty">No rewards yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% if page.has_other_pages %}
+<nav class="pagination" aria-label="Pagination">
+  {% if page.has_previous %}<a href="?{% if qs %}{{ qs }}&amp;{% endif %}page={{ page.previous_page_number }}">‹ Prev</a>{% endif %}
+  {% for n in page.paginator.page_range %}
+    {% if n == page.number %}<span class="cur">{{ n }}</span>
+    {% elif n >= page.number|add:'-2' and n <= page.number|add:'2' %}<a href="?{% if qs %}{{ qs }}&amp;{% endif %}page={{ n }}">{{ n }}</a>{% endif %}
+  {% endfor %}
+  {% if page.has_next %}<a href="?{% if qs %}{{ qs }}&amp;{% endif %}page={{ page.next_page_number }}">Next ›</a>{% endif %}
+</nav>
+<p class="center muted"><small>Page {{ page.number }} of {{ page.paginator.num_pages }} · {{ page.paginator.count }} records</small></p>
+{% endif %}

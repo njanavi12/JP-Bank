@@ -1,0 +1,21 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if is_admin_user %}All accounts{% else %}My accounts{% endif %}</h1><a class="btn btn-primary" href="{% url 'create_account' %}">Open account</a></div>
+<div class="card">
+  <form class="filters" method="get"><div class="field"><label for="q">Search</label><input id="q" type="text" name="q" value="{{ q }}" placeholder="Name, account no. or email"></div><button class="btn" type="submit">Search</button>{% if q %}<a class="btn btn-sm" href="{% url 'manage_accounts' %}">Clear</a>{% endif %}</form>
+  <div class="table-wrap"><table class="data"><thead><tr><th>Account no.</th><th>Holder</th><th>Type</th><th class="r">Balance</th><th>Status</th>{% if is_admin_user %}<th>Login user</th>{% endif %}<th></th></tr></thead><tbody>
+  {% for a in page %}<tr>
+    <td class="num"><a href="{% url 'account_detail' a.pk %}">{{ a.account_number }}</a></td><td>{{ a.customer_name }}</td><td>{{ a.account_type }}</td>
+    <td class="r num">₹{{ a.balance|floatformat:"2g" }}</td>
+    <td><span class="badge {% if a.status == 'ACTIVE' %}b-ok{% elif a.status == 'FROZEN' %}b-warn{% else %}b-bad{% endif %}">{{ a.get_status_display }}</span></td>
+    {% if is_admin_user %}<td>{{ a.owner.username|default:"—" }}</td>{% endif %}
+    <td class="r"><div class="btn-row" style="justify-content:flex-end">
+      <a class="btn btn-sm" href="{% url 'account_detail' a.pk %}">Open</a><a class="btn btn-sm" href="{% url 'edit_account' a.pk %}">Edit</a>
+      {% if a.aadhaar_document %}<a class="btn btn-sm" href="{% url 'download_aadhaar' a.pk %}">Aadhaar</a>{% endif %}
+      {% if is_admin_user %}<a class="btn btn-sm btn-danger" href="{% url 'delete_account' a.pk %}">Delete</a>{% endif %}</div></td>
+  </tr>{% empty %}<tr><td colspan="7" class="empty">No accounts found. <a href="{% url 'create_account' %}">Open your first account</a>.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% include 'djangoapp/_pagination.html' %}
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% if loan.is_running %}
+  <div class="progress"><i style="width:{{ loan.progress }}%"></i></div>
+  <small class="muted">{{ loan.emis_paid }}/{{ loan.tenure_months }} EMIs · paid <b class="num">₹{{ loan.amount_paid|floatformat:"0g" }}</b>{% if loan.status == 'APPROVED' %} · left <b class="num">₹{{ loan.amount_outstanding|floatformat:"0g" }}</b>{% endif %}</small>
+{% else %}<small class="muted">—</small>{% endif %}

@@ -1,0 +1,12 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Apply for a loan{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Apply for a loan</h1><div class="btn-row"><a class="btn" href="{% url 'loan_products' %}">Loan calculator</a><a class="btn" href="{% url 'loan_list' %}">My loans</a></div></div>
+<div class="card form-narrow" style="max-width:720px">
+  <form method="post" id="loan-form" class="form" enctype="multipart/form-data">{% csrf_token %}{% include 'djangoapp/_form.html' %}
+    <div class="emi-out" aria-live="polite"><div><small class="muted">Interest rate</small><b id="emi-rate">—</b></div><div><small class="muted">Monthly EMI</small><b id="emi-emi">—</b></div><div><small class="muted">Total interest</small><b id="emi-interest">—</b></div></div>
+    <p class="help">Total payable: <span id="emi-total" class="num">—</span>. The EMI updates as you type. A loan officer verifies your document and decides within 2 working days. Approved loans are credited to the chosen account.</p>
+    <button class="btn btn-primary" type="submit">Submit application</button>
+  </form>
+</div>
+{% endblock %}

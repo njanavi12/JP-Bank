@@ -1,0 +1,10 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Open {{ scheme.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ scheme.name }}</h1><span class="muted">{{ scheme.get_kind_display }} · {{ scheme.interest_rate }}% p.a. (+{{ scheme.senior_bonus }}% for senior citizens)</span></div><a class="btn" href="{% url 'deposits' %}">All schemes</a></div>
+<div class="card form-narrow" style="max-width:640px">
+  <form method="post" class="form">{% csrf_token %}{% include 'djangoapp/_form.html' %}
+    <p class="help">The rate is locked when you apply. {% if scheme.kind == 'RD' %}The first instalment is debited when the bank approves; you pay the rest monthly from the deposit page.{% else %}The amount is debited from your account when the bank approves.{% endif %}</p>
+    <button class="btn btn-primary" type="submit">Submit application</button></form>
+</div>
+{% endblock %}

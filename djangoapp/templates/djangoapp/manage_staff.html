@@ -1,0 +1,10 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Staff and roles{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Staff and roles</h1><span class="muted">Each role opens only the screens it needs.</span></div><a class="btn btn-primary" href="{% url 'staff_create' %}">Add staff</a></div>
+<div class="card"><div class="table-wrap"><table class="data"><thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><strong>{{ r.user.get_full_name|default:r.user.username }}</strong></td><td>{{ r.user.username }}</td><td>{{ r.user.email|default:"-" }}</td><td>{{ r.role }}</td><td><span class="badge {% if r.user.is_active %}b-ok{% else %}b-bad{% endif %}">{% if r.user.is_active %}Active{% else %}Inactive{% endif %}</span></td><td class="r"><a class="btn btn-sm" href="{% url 'staff_edit' r.user.pk %}">Edit role</a></td></tr>
+{% empty %}<tr><td colspan="6" class="empty">No staff yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="section-head" style="margin-top:2rem"><h2>What each role can do</h2></div>
+<div class="grid g3">{% for m in matrix %}<div class="card"><h3>{{ m.label }}</h3><ul class="ticklist">{% for a in m.abilities %}<li>{{ a }}</li>{% endfor %}</ul></div>{% endfor %}</div>
+{% endblock %}

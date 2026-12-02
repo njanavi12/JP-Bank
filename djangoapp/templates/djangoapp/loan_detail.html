@@ -1,0 +1,36 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Loan #{{ loan.pk }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ loan.loan_type }} loan #{{ loan.pk }}</h1>{% include 'djangoapp/_loan_badge.html' %} <span class="muted">· {{ loan.account.customer_name }} · {{ loan.account.account_number }}</span></div>
+<div class="btn-row">
+{% if loan.status == 'APPROVED' and loan.account.owner_id == user.id %}<form method="post" action="{% url 'loan_pay_emi' loan.pk %}" data-confirm="Pay EMI of ₹{{ loan.emi }} from {{ loan.account.account_number }}?">{% csrf_token %}<button class="btn btn-primary" type="submit">Pay EMI ₹{{ loan.emi }}</button></form>{% endif %}
+<a class="btn" href="{% if is_staff_user %}{% url 'admin_loans' %}{% else %}{% url 'loan_list' %}{% endif %}">‹ Back</a></div></div>
+
+{% if loan.is_running %}
+<div class="grid g4">
+  <div class="card stat"><div class="v">{{ loan.emis_paid }} / {{ loan.tenure_months }}</div><div class="l">EMIs paid</div><div class="progress" style="margin-top:.5rem"><i style="width:{{ loan.progress }}%"></i></div></div>
+  <div class="card stat s2"><div class="v">₹{{ loan.amount_paid|floatformat:"2g" }}</div><div class="l">Total paid so far</div></div>
+  <div class="card stat s4"><div class="v">₹{{ loan.amount_outstanding|floatformat:"2g" }}</div><div class="l">Still to pay ({{ loan.emis_remaining }} EMI{{ loan.emis_remaining|pluralize }})</div></div>
+  <div class="card stat s3"><div class="v" style="font-size:1.3rem">{% if loan.next_due_date %}{{ loan.next_due_date|date:"d M Y" }}{% else %}Fully paid{% endif %}</div><div class="l">Next EMI due {% if loan.is_overdue %}<span class="badge b-bad">Overdue</span>{% endif %}</div></div>
+</div>
+{% endif %}
+
+<div class="grid g2" style="margin-top:1.1rem">
+  <div class="card"><h3>Loan details</h3><dl class="kv"><dt>Principal</dt><dd>₹{{ loan.principal|floatformat:"2g" }}</dd><dt>Interest rate</dt><dd>{{ loan.interest_rate }}% p.a.</dd><dt>Tenure</dt><dd>{{ loan.tenure_months }} months</dd><dt>Monthly EMI</dt><dd>₹{{ loan.emi|floatformat:"2g" }}</dd><dt>Total interest</dt><dd>₹{{ loan.total_interest|floatformat:"2g" }}</dd><dt>Total payable</dt><dd>₹{{ loan.total_payable|floatformat:"2g" }}</dd><dt>Purpose</dt><dd>{{ loan.purpose }}</dd><dt>Applied</dt><dd>{{ loan.applied_at|date:"d M Y" }}</dd>{% if loan.reviewed_by %}<dt>Reviewed by</dt><dd>{{ loan.reviewed_by.username }}, {{ loan.reviewed_at|date:"d M Y" }}</dd>{% endif %}{% if loan.remarks %}<dt>Remarks</dt><dd>{{ loan.remarks }}</dd>{% endif %}<dt>Document</dt><dd>{% if loan.document %}<a href="{% url 'download_loan_document' loan.pk %}">Download</a> <span class="badge {% if loan.docs_verified %}b-ok{% else %}b-warn{% endif %}">{% if loan.docs_verified %}Verified{% else %}Not verified{% endif %}</span>{% else %}None attached{% endif %}</dd></dl></div>
+  <div class="card"><h3>Repayment breakdown</h3>
+  {% if loan.is_running %}
+    <dl class="kv"><dt>Principal repaid</dt><dd>₹{{ principal_repaid|floatformat:"2g" }}</dd><dt>Interest paid</dt><dd>₹{{ interest_paid|floatformat:"2g" }}</dd><dt>Principal remaining</dt><dd>₹{{ principal_left|floatformat:"2g" }}</dd></dl>
+    <h3 style="margin-top:1.2rem">Payments received</h3>
+    <div class="table-wrap" style="max-height:230px;overflow:auto"><table class="data"><thead><tr><th>#</th><th>Paid on</th><th>Reference</th><th class="r">Amount</th></tr></thead><tbody>{% for r in repayments %}<tr><td>{{ r.installment_no }}</td><td>{{ r.paid_on|date:"d M Y, H:i" }}</td><td><small class="muted">{{ r.transaction.reference|default:"—" }}</small></td><td class="r num">₹{{ r.amount|floatformat:"2g" }}</td></tr>{% empty %}<tr><td colspan="4" class="empty">No EMIs paid yet.</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="empty">Repayment starts once the loan is approved.</p>{% endif %}
+  </div>
+</div>
+
+{% if loan.is_running %}
+<div class="card" style="margin-top:1.1rem"><div class="card-head"><h3>EMI schedule</h3><span class="muted">Interest and principal split of every instalment</span></div>
+  <div class="table-wrap" style="max-height:440px;overflow:auto"><table class="data ledger"><thead><tr><th>#</th><th>Due date</th><th class="r">EMI</th><th class="r">Interest</th><th class="r">Principal</th><th class="r">Balance after</th><th>Status</th></tr></thead><tbody>
+  {% for r in schedule %}<tr><td>{{ r.no }}</td><td class="num">{{ r.due|date:"d M Y" }}</td><td class="r num">₹{{ r.emi|floatformat:"2g" }}</td><td class="r num">₹{{ r.interest|floatformat:"2g" }}</td><td class="r num">₹{{ r.principal|floatformat:"2g" }}</td><td class="r num">₹{{ r.balance|floatformat:"2g" }}</td>
+    <td>{% if r.paid %}<span class="badge b-ok">Paid</span>{% elif r.no == loan.emis_paid|add:1 and loan.status == 'APPROVED' %}<span class="badge {% if loan.is_overdue %}b-bad{% else %}b-warn{% endif %}">{% if loan.is_overdue %}Overdue{% else %}Next due{% endif %}</span>{% else %}<span class="badge">Upcoming</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Card applications{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Card applications</h1><span class="muted">Check eligibility, then approve or reject with a remark.</span></div>
+  <div class="btn-row">{% for key, label in statuses %}<a class="btn btn-sm {% if key == status %}btn-primary{% endif %}" href="?status={{ key }}">{{ label }}</a>{% endfor %}{% if is_admin_user %}<a class="btn btn-sm" href="{% url 'manage_card_products' %}">Card catalogue</a>{% endif %}</div></div>
+{% for a in page %}
+<div class="card" style="margin-bottom:1rem">
+  <div class="card-head"><div><h3>{{ a.product.name }} <span class="badge {% if a.status == 'APPROVED' %}b-ok{% elif a.status == 'REJECTED' %}b-bad{% else %}b-warn{% endif %}">{{ a.get_status_display }}</span></h3>
+    <small class="muted">#{{ a.pk }} · {{ a.account.customer_name }} ({{ a.applicant.username }}) · account {{ a.account.account_number }} · applied {{ a.applied_at|date:"d M Y" }}</small></div></div>
+  <div class="grid g2">
+    <div><h4 class="mini-h">Eligibility check</h4>
+      <ul class="checks">{% for c in a.checks %}<li class="{% if c.ok %}ok{% else %}bad{% endif %}"><b>{% if c.ok %}Pass{% else %}Fail{% endif %}</b> {{ c.label }} <small class="muted">({{ c.detail }})</small></li>{% endfor %}</ul>
+      <p class="help">Employment: {{ a.get_employment_display }} · Annual income ₹{{ a.annual_income|floatformat:"0g" }}</p></div>
+    <div>
+      {% if a.is_open %}
+      <form method="post" class="form" action="{% url 'card_decision' a.pk 'approve' %}">{% csrf_token %}<input type="hidden" name="status" value="{{ status }}">
+        <div class="field"><label for="rem-{{ a.pk }}">Remarks{% if not a.is_eligible %} (required to approve or reject){% endif %}</label><input type="text" id="rem-{{ a.pk }}" name="remarks" maxlength="200" placeholder="Reason for the decision"></div>
+        <div class="btn-row"><button class="btn btn-primary" type="submit">Approve</button>
+          <button class="btn btn-danger" type="submit" formaction="{% url 'card_decision' a.pk 'reject' %}">Reject</button>
+          {% if a.status == 'PENDING' %}<button class="btn" type="submit" formaction="{% url 'card_decision' a.pk 'review' %}">Mark under review</button>{% endif %}</div>
+      </form>
+      {% else %}<dl class="kv"><dt>Decided by</dt><dd>{{ a.reviewed_by.username|default:"-" }}{% if a.reviewed_at %}, {{ a.reviewed_at|date:"d M Y" }}{% endif %}</dd><dt>Remarks</dt><dd>{{ a.remarks|default:"-" }}</dd>{% if a.card_last4 %}<dt>Card issued</dt><dd>ending {{ a.card_last4 }}{% if a.credit_limit_granted %}, limit ₹{{ a.credit_limit_granted|floatformat:"0g" }}{% endif %}</dd>{% endif %}</dl>{% endif %}
+    </div>
+  </div>
+</div>
+{% empty %}<div class="card empty">No applications here.</div>{% endfor %}
+{% include 'djangoapp/_pagination.html' %}
+{% endblock %}

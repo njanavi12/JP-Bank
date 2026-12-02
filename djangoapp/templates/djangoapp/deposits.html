@@ -1,0 +1,34 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Fixed and recurring deposits{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block wide %}
+<section class="page-hero"><div class="container"><h1>Fixed and recurring deposits</h1><p class="lead">Lock in a rate with a Fixed Deposit, or build savings month by month with a Recurring Deposit. Interest is compounded quarterly and extra interest is added for senior citizens.</p></div></section>
+
+<section class="band"><div class="container">
+  <div class="section-head"><h2>Calculate your maturity amount</h2></div>
+  <div class="calc-shell" data-tabs>
+    <div class="tabs" role="tablist">
+      {% if fd_schemes %}<button role="tab" aria-selected="true" data-tab-target="d-fd">Fixed deposit</button>{% endif %}
+      {% if rd_schemes %}<button role="tab" aria-selected="{% if fd_schemes %}false{% else %}true{% endif %}" data-tab-target="d-rd">Recurring deposit</button>{% endif %}
+    </div>
+    {% if fd_schemes %}<div class="tab-panel" id="d-fd" data-tab-panel>{% include 'djangoapp/_deposit_calc.html' with kind='FD' schemes=fd_schemes prefix='d-fd' %}</div>{% endif %}
+    {% if rd_schemes %}<div class="tab-panel" id="d-rd" data-tab-panel {% if fd_schemes %}hidden{% endif %}>{% include 'djangoapp/_deposit_calc.html' with kind='RD' schemes=rd_schemes prefix='d-rd' %}</div>{% endif %}
+    {% if not fd_schemes and not rd_schemes %}<div class="card empty">No deposit schemes are open right now.</div>{% endif %}
+  </div>
+</div></section>
+
+<section class="band band-alt"><div class="container">
+  <div class="section-head"><h2>Fixed deposit schemes</h2></div>
+  <div class="table-wrap"><table class="compare">
+    <thead><tr><th>Scheme</th><th>Rate p.a.</th><th>Senior citizens</th><th>Minimum</th><th>Tenure</th><th></th></tr></thead>
+    <tbody>{% for s in fd_schemes %}<tr><td><strong>{{ s.name }}</strong><br><small class="muted">{{ s.description }}</small></td><td><strong>{{ s.interest_rate }}%</strong></td><td>{{ s.senior_rate }}%</td><td>₹{{ s.min_amount|floatformat:"0g" }}</td><td>{{ s.min_tenure_months }} to {{ s.max_tenure_months }} months</td><td><a class="btn btn-sm btn-primary" href="{% url 'deposit_apply' s.pk %}">Open FD</a></td></tr>{% empty %}<tr><td colspan="6" class="empty">No FD schemes right now.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="section-head" style="margin-top:2.5rem"><h2>Recurring deposit schemes</h2></div>
+  <div class="table-wrap"><table class="compare">
+    <thead><tr><th>Scheme</th><th>Rate p.a.</th><th>Senior citizens</th><th>Monthly from</th><th>Tenure</th><th></th></tr></thead>
+    <tbody>{% for s in rd_schemes %}<tr><td><strong>{{ s.name }}</strong><br><small class="muted">{{ s.description }}</small></td><td><strong>{{ s.interest_rate }}%</strong></td><td>{{ s.senior_rate }}%</td><td>₹{{ s.min_amount|floatformat:"0g" }}</td><td>{{ s.min_tenure_months }} to {{ s.max_tenure_months }} months</td><td><a class="btn btn-sm btn-primary" href="{% url 'deposit_apply' s.pk %}">Open RD</a></td></tr>{% empty %}<tr><td colspan="6" class="empty">No RD schemes right now.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="fine">Closing a deposit before maturity earns 1% less than the scheme rate, and nothing under 3 months. Applications are approved by the bank, then the amount is debited from your account.</p>
+</div></section>
+{% if offers %}<section class="band"><div class="container"><div class="section-head"><h2>Deposit offers</h2></div><div class="offer-rail">{% for offer in offers %}{% include 'djangoapp/_offer_card.html' %}{% endfor %}</div></div></section>{% endif %}
+{% endblock %}

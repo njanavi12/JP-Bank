@@ -1,0 +1,9 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Blog{% endblock %}
+{% block content %}
+<div class="page-head"><h1>JP Bank blog</h1>{% if user.is_authenticated %}<a class="btn btn-primary" href="{% url 'blog_new' %}">Write a post</a>{% else %}<a class="btn" href="{% url 'login' %}?next={% url 'blog_new' %}">Log in to write</a>{% endif %}</div>
+<form class="filters" method="get"><div class="field"><label for="q">Search posts</label><input id="q" type="text" name="q" value="{{ request.GET.q }}"></div><button class="btn" type="submit">Search</button></form>
+<div class="grid">{% for p in posts %}<article class="card post"><h2><a href="{% url 'blog_detail' p.pk %}">{{ p.title }}</a></h2><p class="muted"><small>By {{ p.author.username }} · {{ p.created_at|date:"d M Y" }}</small></p><p style="margin:0">{{ p.content|truncatewords:35 }}</p></article>
+{% empty %}<div class="card empty">No posts found.</div>{% endfor %}</div>
+{% include 'djangoapp/_pagination.html' with page=page_obj %}
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Customers</h1><span class="muted">{{ page.paginator.count }} customer{{ page.paginator.count|pluralize }}</span></div>
+<a class="btn" href="{% url 'admin_dashboard' %}">‹ Back to dashboard</a></div>
+<div class="card">
+  <form class="filters" method="get">
+    <div class="field" style="flex:1;min-width:220px"><label for="q">Search</label><input id="q" type="text" name="q" value="{{ q }}" placeholder="Username or email"></div>
+    <div class="field"><label for="status">Status</label><select id="status" name="status"><option value="all" {% if status == 'all' %}selected{% endif %}>All</option><option value="active" {% if status == 'active' %}selected{% endif %}>Active</option><option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option></select></div>
+    <button class="btn btn-primary" type="submit">Filter</button><a class="btn btn-sm" href="{% url 'admin_customers' %}">Reset</a>
+  </form>
+  <div class="table-wrap"><table class="data"><thead><tr><th>Username</th><th>Email</th><th>Joined</th><th class="r">Accounts</th><th class="r">Total balance</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for c in page %}<tr><td><strong>{{ c.username }}</strong></td><td>{{ c.email|default:"—" }}</td><td>{{ c.date_joined|date:"d M Y" }}</td>
+    <td class="r num">{{ c.n_accounts }}</td><td class="r num">₹{{ c.total|default:0|floatformat:"2g" }}</td>
+    <td><span class="badge {% if c.is_active %}b-ok{% else %}b-bad{% endif %}">{% if c.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+    <td class="r"><form class="inline" method="post" action="{% url 'toggle_user_active' c.id %}">{% csrf_token %}<button class="btn btn-sm">{% if c.is_active %}Deactivate{% else %}Activate{% endif %}</button></form> <form class="inline" method="post" action="{% url 'delete_user' c.id %}" data-confirm="Delete user {{ c.username }}? Their accounts will remain but lose their owner.">{% csrf_token %}<button class="btn btn-sm btn-danger">Delete</button></form></td></tr>
+  {% empty %}<tr><td colspan="7" class="empty">No customers found.</td></tr>{% endfor %}</tbody></table></div>
+  {% include 'djangoapp/_pagination.html' %}
+</div>
+{% endblock %}

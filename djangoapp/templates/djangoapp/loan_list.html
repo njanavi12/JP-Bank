@@ -1,0 +1,12 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}My loans{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My loans</h1><a class="btn btn-primary" href="{% url 'loan_apply' %}">Apply for a loan</a></div>
+<div class="card"><div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>Loan</th><th>Account</th><th class="r">Amount</th><th class="r">EMI</th><th style="min-width:230px">Repayment</th><th>Status</th><th></th></tr></thead><tbody>
+{% for loan in loans %}<tr><td>{{ loan.pk }}</td><td>{{ loan.loan_type }}<br><small class="muted">{{ loan.interest_rate }}% · {{ loan.tenure_months }} months</small></td><td class="num">{{ loan.account.account_number }}</td>
+<td class="r num">₹{{ loan.principal|floatformat:"0g" }}</td><td class="r num">₹{{ loan.emi|floatformat:"2g" }}</td>
+<td>{% include 'djangoapp/_repay_cell.html' %}{% if loan.next_due_date %}<br><small class="muted">Next due {{ loan.next_due_date|date:"d M Y" }}</small>{% endif %}</td>
+<td>{% include 'djangoapp/_loan_badge.html' %}</td><td><a class="btn btn-sm" href="{% url 'loan_detail' loan.pk %}">Open</a></td></tr>
+{% empty %}<tr><td colspan="8" class="empty">You have no loans yet. <a href="{% url 'loan_apply' %}">Apply for one</a>.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

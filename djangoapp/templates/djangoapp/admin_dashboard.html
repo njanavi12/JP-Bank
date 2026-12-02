@@ -1,0 +1,70 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Admin dashboard</h1><span class="muted">{{ today|date:"l, d F Y" }}</span></div>
+<div class="btn-row"><a class="btn" href="{% url 'reports' %}">Reports</a><a class="btn" href="{% url 'admin_loans' %}">Loan queue</a></div></div>
+
+<div class="ag ag-top">
+  <a class="card hero" href="{% url 'manage_accounts' %}">
+    <div class="hl">Total deposits held</div>
+    <div class="hv">₹{{ total_balance|floatformat:"0g" }}</div>
+    <div class="hs"><span><b>{{ total_accounts }}</b> bank account{{ total_accounts|pluralize }}</span><span><b>{{ registered_customers }}</b> customers ({{ active_customers }} active)</span></div>
+  </a>
+  <a class="card kpi" href="{% url 'admin_transactions' %}?from={{ today|date:'Y-m-d' }}&amp;to={{ today|date:'Y-m-d' }}"><div class="l">Transactions today</div><div class="v">{{ today_count }}</div><div class="s">₹{{ today_volume|floatformat:"0g" }} moved</div></a>
+  <a class="card kpi" href="{% url 'admin_loans' %}?status=APPROVED"><div class="l">Loans disbursed</div><div class="v">₹{{ loans_disbursed|floatformat:"0g" }}</div><div class="s">{{ active_loans }} active loan{{ active_loans|pluralize }}</div></a>
+</div>
+
+<div class="ag ag-mid">
+  <div class="card">
+    <div class="card-head"><h3>Transaction volume, last 7 days</h3><a href="{% url 'admin_transactions' %}">View all ›</a></div>
+    <div class="chart">
+      {% for d in week %}<div class="col" title="{{ d.date|date:'d M' }}: ₹{{ d.volume|floatformat:'0g' }} in {{ d.count }} transaction{{ d.count|pluralize }}">
+        <span class="amt">{% if d.volume %}₹{{ d.volume|floatformat:"0g" }}{% endif %}</span><div class="bar{% if forloop.last %} today{% endif %}" style="height:{{ d.pct }}%"></div><span class="day">{{ d.label }}</span></div>{% endfor %}
+    </div>
+    <small class="muted">₹{{ week_total|floatformat:"0g" }} across {{ week_count }} transaction{{ week_count|pluralize }} this week</small>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Loan repayments</h3><a href="{% url 'admin_loans' %}?status=APPROVED">View ›</a></div>
+    <div class="donut-wrap">
+      <div class="donut" style="--p:{{ collected_pct }}"><span>{{ collected_pct }}%</span></div>
+      <ul class="dlegend">
+        <li><i class="dot c1"></i>Collected <b>₹{{ collected|floatformat:"0g" }}</b></li>
+        <li><i class="dot c2"></i>Still to collect <b>₹{{ outstanding|floatformat:"0g" }}</b></li>
+        <li><i class="dot c3"></i>Overdue EMIs <b>{{ overdue_loans|length }}</b></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="ag ag-two">
+  <div class="card">
+    <div class="card-head"><h3>Needs attention</h3></div>
+    {% if pending_loans or overdue_loans or ops.cards or ops.deposits or ops.redemptions or ops.tickets %}
+    <ul class="todo2">
+      {% if pending_loans %}<li><a href="{% url 'admin_loans' %}"><i class="dot c1"></i><span>Loans awaiting decision</span><b>{{ pending_loans }}</b></a></li>{% endif %}
+      {% if overdue_loans %}<li><a href="{% url 'admin_loans' %}?status=APPROVED"><i class="dot c3"></i><span>Overdue EMIs</span><b>{{ overdue_loans|length }}</b></a></li>{% endif %}
+      {% if ops.cards %}<li><a href="{% url 'manage_card_applications' %}"><i class="dot c4"></i><span>Card applications</span><b>{{ ops.cards }}</b></a></li>{% endif %}
+      {% if ops.deposits %}<li><a href="{% url 'manage_deposits' %}"><i class="dot c5"></i><span>FD / RD applications</span><b>{{ ops.deposits }}</b></a></li>{% endif %}
+      {% if ops.redemptions %}<li><a href="{% url 'manage_rewards' %}"><i class="dot c2"></i><span>Reward requests</span><b>{{ ops.redemptions }}</b></a></li>{% endif %}
+      {% if ops.tickets %}<li><a href="{% url 'admin_messages' %}"><i class="dot c6"></i><span>Open support tickets</span><b>{{ ops.tickets }}</b></a></li>{% endif %}
+    </ul>
+    {% else %}<p class="muted" style="margin:0">All caught up. Nothing is waiting for review.</p>{% endif %}
+  </div>
+  <div class="card"><div class="card-head"><h3>Pending loans</h3><a href="{% url 'admin_loans' %}">View all</a></div>
+    <div class="table-wrap"><table class="data"><tbody>{% for l in pending_loan_list %}<tr><td><a href="{% url 'loan_detail' l.pk %}">#{{ l.pk }}</a> {{ l.account.customer_name }}<br><small class="muted">{{ l.loan_type }} · {{ l.tenure_months }} months</small></td><td class="r num">₹{{ l.principal|floatformat:"0g" }}</td>
+    <td class="r"><form class="inline" method="post" action="{% url 'loan_decision' l.pk 'approve' %}" data-confirm="Approve and credit ₹{{ l.principal|floatformat:"0g" }}?">{% csrf_token %}<input type="hidden" name="next" value="admin_dashboard"><button class="btn btn-sm btn-primary">Approve</button></form></td></tr>
+    {% empty %}<tr><td class="empty">Nothing waiting.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+
+<div class="ag ag-mid">
+  <div class="card"><div class="card-head"><h3>Latest transactions</h3><a href="{% url 'admin_transactions' %}">View all ›</a></div>
+    <div class="table-wrap"><table class="data ledger"><tbody>
+    {% for t in recent_txns %}<tr><td class="num">{{ t.created_at|date:"d M, H:i" }}</td><td><a href="{% url 'account_detail' t.account.pk %}">{{ t.account.account_number }}</a><br><small class="muted">{{ t.account.customer_name }}</small></td><td>{{ t.get_txn_type_display }}<br><small class="muted">{{ t.reference }}</small></td><td class="r num {% if t.is_credit %}cr{% else %}dr{% endif %}">{% if t.is_credit %}+{% else %}−{% endif %}₹{{ t.amount|floatformat:"2g" }}</td></tr>
+    {% empty %}<tr><td class="empty">No transactions yet.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="card"><div class="card-head"><h3>Accounts by type</h3><a href="{% url 'admin_customers' %}">Customers ›</a></div>
+    {% for t in account_type_data %}<div class="hbar"><span>{{ t.account_type }}</span><div class="progress"><i style="width:{{ t.percentage }}%"></i></div><span class="num">{{ t.count }}</span></div>
+    {% empty %}<p class="empty">No accounts yet.</p>{% endfor %}</div>
+</div>
+
+<p class="quick-links"><a href="{% url 'manage_offers' %}">Offers ({{ ops.offers }} live)</a><a href="{% url 'manage_staff' %}">Staff ({{ ops.staff }})</a><a href="/admin/">Django admin</a></p>
+{% endblock %}

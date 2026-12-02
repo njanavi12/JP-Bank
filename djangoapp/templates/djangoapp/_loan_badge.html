@@ -1,0 +1,1 @@
+<span class="badge {% if loan.status == 'APPROVED' %}b-ok{% elif loan.status == 'REJECTED' %}b-bad{% elif loan.status == 'PENDING' %}b-warn{% endif %}">{{ loan.get_status_display }}</span>{% if loan.is_overdue %} <span class="badge b-bad">Overdue</span>{% endif %}
