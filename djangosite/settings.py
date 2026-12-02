@@ -3,6 +3,7 @@
 Django settings for djangosite project.
 """
 
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -10,11 +11,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY SETTINGS
 
-SECRET_KEY = 'django-insecure-)mn)2fd_kews(_z9_6v8(jj6#xb#gsg*uee#i@us6fu-@x47ri'
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY',
+    'local-development-only-secret-key-change-before-deployment'
+)
 
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.environ.get(
+    'ALLOWED_HOSTS',
+    'localhost,127.0.0.1,jp-bank.vercel.app'
+).split(',')
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://jp-bank.vercel.app',
+]
 
 
 # APPLICATIONS
@@ -27,7 +38,6 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'djangoapp',
-     
 ]
 
 
@@ -67,6 +77,8 @@ TEMPLATES = [
     },
 ]
 
+
+# WSGI APPLICATION
 
 WSGI_APPLICATION = 'djangosite.wsgi.application'
 
@@ -112,35 +124,67 @@ USE_TZ = True
 
 # STATIC FILES
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+
+# MEDIA FILES
+
+MEDIA_URL = '/media/'
+
+MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# DEFAULT PRIMARY KEY
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-
-
-
 # EMAIL SETTINGS
-import os
 
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+
 if EMAIL_HOST_USER:
-    # Real emails: set EMAIL_HOST_USER and EMAIL_HOST_PASSWORD (Gmail app password) before runserver
+
     EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-    EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
-    EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
+
+    EMAIL_HOST = os.environ.get(
+        'EMAIL_HOST',
+        'smtp.gmail.com'
+    )
+
+    EMAIL_PORT = int(
+        os.environ.get('EMAIL_PORT', 587)
+    )
+
     EMAIL_USE_TLS = True
-    EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+
+    EMAIL_HOST_PASSWORD = os.environ.get(
+        'EMAIL_HOST_PASSWORD',
+        ''
+    )
+
     DEFAULT_FROM_EMAIL = f'JP Bank <{EMAIL_HOST_USER}>'
+
 else:
-    # Development: emails are printed in the terminal instead of being sent
+
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
     DEFAULT_FROM_EMAIL = 'JP Bank <support@jpbank.test>'
 
+
 # AUTHENTICATION SETTINGS
+
 LOGIN_URL = 'login'
+
 LOGIN_REDIRECT_URL = 'user_dashboard'
-SESSION_COOKIE_AGE = 60 * 60 * 2   # sessions expire after 2 hours
-SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+
 LOGOUT_REDIRECT_URL = 'login'
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# SESSION SETTINGS
+
+SESSION_COOKIE_AGE = 60 * 60 * 2
+
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
