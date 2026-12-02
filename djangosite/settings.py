@@ -14,8 +14,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY SETTINGS
 
 SECRET_KEY = os.environ.get('SECRET_KEY')
-
-DEBUG = False
+DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
 
 ALLOWED_HOSTS = [
     'localhost',
@@ -24,6 +23,7 @@ ALLOWED_HOSTS = [
 ]
 
 CSRF_TRUSTED_ORIGINS = [
+    'https://jp-bank.vercel.app',
     'https://*.vercel.app',
 ]
 
